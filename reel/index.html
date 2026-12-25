@@ -62,13 +62,10 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 /* the cube, only on screen while it turns */
 .cube{position:absolute;inset:0;background:var(--room);perspective-origin:50% 50%;visibility:hidden}
 .cube.on{visibility:visible}
-.world,.slab{position:absolute;transform-style:preserve-3d}
-.world{inset:0}
-.side{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.world,.block{position:absolute;inset:0;transform-style:preserve-3d}
+.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 .side canvas{display:block;width:100%;height:100%}
 .side i{position:absolute;inset:0;background:#000;opacity:0}
-.cap{position:absolute;background:#141312}
-
 
 .scrim{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(to bottom,rgba(8,8,8,.7),rgba(8,8,8,.46) 16%,rgba(8,8,8,0) 36%),
@@ -78,7 +75,7 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 
 /* masthead, hairline, chapters */
 .mast{position:absolute;inset:0;pointer-events:none;overflow:visible}
-/* the logo is the way into the menu, with one word beside it */
+/* the logo is the way into the menu, with one word beside it, up on the metal above the picture */
 .menu,.logo{position:absolute;transition:opacity .4s}
 .menu{height:44px;min-width:56px;font-size:15px;font-style:italic;text-align:right}
 .list{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;background:rgba(13,12,12,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
@@ -153,6 +150,7 @@ dialog[open]{animation:page .3s ease-out}
 
 @media (max-height:560px){.caption{min-height:0}:root{--spoken:min(6.5cqw,6cqh,24px)}.bar{margin-top:4px}.hint{margin-bottom:6px}.reach{flex-flow:row wrap;column-gap:22px}.reach h2{width:100%;font-size:20px;margin:0}}
 @container (max-height:640px){.list ul{display:grid;grid-template:repeat(7,auto)/1fr 1fr;grid-auto-flow:column;column-gap:24px}.list li:nth-child(8){border-top-color:transparent}.list button{font-size:15px;height:44px;white-space:nowrap}}
+@container (max-height:400px){.list ul{grid-template:repeat(5,auto)/1fr 1fr 1fr}.list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}.list li:nth-child(5n+1){border-top-color:transparent}}
 @media (max-height:560px){.choice{flex-direction:row;gap:26px;margin-top:8px}}
 @media (max-height:480px){.scrim::after{opacity:.7}}
 @media (prefers-reduced-motion:reduce){.rise{animation:none}dialog[open]{animation:none}.caption b,.foot,.menu,.logo,.list,.halo,.grain,.view,body{transition:none}}
@@ -391,74 +389,51 @@ function feel() {
 }
 
 /* ---------- the cube ---------- */
-/* A turn is three slabs, each with the face you leave and the face you reach.
-   The slab under your finger leads and the other two catch up. */
+/* A turn is two whole pictures on two sides of a cube, the one you leave and the one you reach. */
 let turn = null;
 const RES = Math.min(devicePixelRatio || 1, 1.5);
 
 /* sh is the height of the picture alone, without the depth strip under it */
-function paint(canvas, src, sw, sh, k, axis) {
+function paint(canvas, src, sw, sh) {
   if (!sw) return false;
-  const g = canvas.getContext('2d'), z = Math.max(W / sw, H / sh);
-  const x = (sw - W / z) / 2, y = (sh - H / z) / 2, part = (axis === 'y' ? H : W) / 3 / z;
-  try {
-    if (axis === 'y') g.drawImage(src, x, y + part * k, W / z, part, 0, 0, canvas.width, canvas.height);
-    else g.drawImage(src, x + part * k, y, part, H / z, 0, 0, canvas.width, canvas.height);
-  } catch { return false; }
+  const z = Math.max(W / sw, H / sh);
+  try { canvas.getContext('2d').drawImage(src, (sw - W / z) / 2, (sh - H / z) / 2, W / z, H / z, 0, 0, canvas.width, canvas.height); } catch { return false; }
   return true;
 }
-function dress(set, name, axis, fresh) {
+function dress(canvas, name, fresh) {
   if (!name) return true;      // coming out of the dark
   const v = film(name), i = still(name), leaning = !fresh && $('lens').classList.contains('on') ? $('lens') : null;
-  if (leaning) { set.forEach((c, k) => paint(c, leaning, leaning.width, leaning.height, k, axis)); return true; }
-  const live = !fresh && v && v.readyState > 1 && v.currentTime > .04;
-  set.forEach((c, k) => live ? paint(c, v, v.videoWidth, v.videoHeight * .8, k, axis) : paint(c, i, i.naturalWidth, i.naturalHeight, k, axis));
-  return live || i.naturalWidth > 0;
+  if (leaning) return paint(canvas, leaning, leaning.width, leaning.height);
+  if (!fresh && v && v.readyState > 1 && v.currentTime > .04) return paint(canvas, v, v.videoWidth, v.videoHeight * .8);
+  return paint(canvas, i, i.naturalWidth, i.naturalHeight);
 }
-function build(from, to, axis, dir, lead) {
-  const D = axis === 'y' ? W : H, w = axis === 'y' ? W : W / 3, h = axis === 'y' ? H / 3 : H;
-  const spin = axis === 'y' ? 'rotateY' : 'rotateX', way = axis === 'y' ? dir : -dir;
-  const old = [], next = [], shades = [], slabs = [];
+function build(from, to, axis, dir) {
+  const D = axis === 'y' ? W : H, spin = axis === 'y' ? 'rotateY' : 'rotateX', way = axis === 'y' ? dir : -dir;
+  const block = document.createElement('div'), sides = [], shades = [];
   cube.style.perspective = `${Math.round(Math.max(W, H) * 2.2)}px`;
-  world.replaceChildren();
-  for (let k = 0; k < 3; k++) {
-    const s = document.createElement('div');
-    s.className = 'slab';
-    s.style.cssText = `width:${w}px;height:${h}px;` + (axis === 'y' ? `top:${h * k}px;left:0` : `left:${w * k}px;top:0`);
-    for (const [list, turnBy] of [[old, 0], [next, way * 90]]) {
-      const f = document.createElement('div'), c = document.createElement('canvas'), i = document.createElement('i');
-      f.className = 'side';
-      f.style.cssText = `width:${w + .6}px;height:${h + .6}px;transform:${spin}(${turnBy}deg) translateZ(${D / 2}px)`;
-      c.width = Math.round(w * RES); c.height = Math.round(h * RES);
-      f.append(c, i); s.append(f); list.push(c); shades.push(i);
-    }
-    for (const e of [0, 1]) {                       // the inside of the cube, seen when slabs part
-      const c = document.createElement('div');
-      c.className = 'cap';
-      c.style.cssText = axis === 'y'
-        ? `width:${W}px;height:${W}px;left:0;top:${(e ? h : 0) - W / 2}px;transform:rotateX(90deg)`
-        : `width:${H}px;height:${H}px;top:0;left:${(e ? w : 0) - H / 2}px;transform:rotateY(90deg)`;
-      s.append(c);
-    }
-    world.append(s); slabs.push(s);
+  block.className = 'block';
+  for (const angle of [0, way * 90]) {
+    const f = document.createElement('div'), c = document.createElement('canvas'), i = document.createElement('i');
+    f.className = 'side';
+    f.style.transform = `${spin}(${angle}deg) translateZ(${D / 2}px)`;
+    c.width = Math.round(W * RES); c.height = Math.round(H * RES);
+    f.append(c, i); block.append(f); sides.push(c); shades.push(i);
   }
-  turn = { from, to, axis, dir, way, spin, D, slabs, shades, next, q: [0, 0, 0], aim: 0, lead, landed: null, live: false, ramp: null, quick: '' };
-  dress(old, from, axis, false);
-  turn.ready = dress(next, to, axis, true);
+  world.replaceChildren(block);
+  turn = { from, to, axis, dir, way, spin, D, block, next: sides[1], shades, q: 0, aim: 0, landed: null, live: false, ramp: null, quick: '' };
+  dress(sides[0], from, false);
+  turn.ready = dress(turn.next, to, true);
   pose();
   cube.classList.add('on');
 }
 function pose() {
-  const { slabs, q, D, spin, way, shades } = turn;
-  const mean = (q[0] + q[1] + q[2]) / 3;
-  const u = Math.max(0, Math.min(1, mean)), quick = turn.quick;
+  const { block, q, D, spin, way, shades, quick } = turn;
+  const u = Math.max(0, Math.min(1, q));
   /* a long spin steps back from the glass once, stays there while the sides go by, and comes home on the last one */
   const back = quick === 'first' ? Math.sin(Math.PI / 2 * u) : quick === 'middle' ? 1 : quick === 'last' ? Math.cos(Math.PI / 2 * u) : Math.sin(Math.PI * u);
-  slabs.forEach((s, k) => {
-    s.style.transform = `translateZ(${(-D / 2 - back * D * .34).toFixed(2)}px) ${spin}(${(-way * 90 * q[k]).toFixed(3)}deg)`;
-    shades[k * 2].style.opacity = (q[k] * .6).toFixed(3);
-    shades[k * 2 + 1].style.opacity = ((1 - q[k]) * .6).toFixed(3);
-  });
+  block.style.transform = `translateZ(${(-D / 2 - back * D * .34).toFixed(2)}px) ${spin}(${(-way * 90 * q).toFixed(3)}deg)`;
+  shades[0].style.opacity = (q * .6).toFixed(3);
+  shades[1].style.opacity = ((1 - q) * .6).toFixed(3);
 }
 function spinOn(dt) {
   const t = turn;
@@ -468,15 +443,11 @@ function spinOn(dt) {
     t.aim = t.ramp.from + (t.ramp.to - t.ramp.from) * e;
     if (u === 1) t.ramp = null;
   }
-  const f = dt / 16.7;
-  t.q = t.q.map((q, k) => {
-    if (t.quick === 'first' || t.quick === 'middle') return t.aim;
-    const pull = (t.quick ? [.8, .55, .4] : [.42, .24, .17])[Math.abs(k - t.lead)];
-    return q + (t.aim - q) * (1 - Math.pow(1 - pull, f));
-  });
-  if (!t.ready || t.live) t.ready = dress(t.next, t.to, t.axis, !t.live) || t.ready;
+  /* a little weight behind your finger, none in the middle of a long spin */
+  t.q = t.quick === 'first' || t.quick === 'middle' ? t.aim : t.q + (t.aim - t.q) * (1 - Math.pow(t.quick ? .3 : .55, dt / 16.7));
+  if (!t.ready || t.live) t.ready = dress(t.next, t.to, !t.live) || t.ready;
   pose();
-  if (t.landed && !t.ramp && t.q.every(q => Math.abs(q - t.aim) < .004)) land();
+  if (t.landed && !t.ramp && Math.abs(t.q - t.aim) < .004) land();
 }
 function land() {
   const t = turn;
@@ -498,7 +469,7 @@ let whirling = false;
 function roll(to, axis, dir, done, ms = 620, quick = '', at = performance.now()) {
   settle();
   if (calm) { done(true); return; }
-  if (!turn) build(shown, to, axis, dir, dir > 0 ? 0 : 2);
+  if (!turn) build(shown, to, axis, dir);
   turn.live = quick !== 'first' && quick !== 'middle';
   turn.quick = quick;
   turn.landed = done;
@@ -527,7 +498,7 @@ function move(axis, dir, ms) {
   if (c === ch && s === side) return;
   const name = id(c, s);
   face(name);
-  if (!calm) build(shown, name, axis, dir, dir > 0 ? 0 : 2);
+  if (!calm) build(shown, name, axis, dir);
   commit(c, s);
   if (calm) return arrive();
   turn.live = true;
@@ -744,7 +715,7 @@ function layout() {
   const box = stage.getBoundingClientRect();
   halo.fit({ w: innerWidth, h: innerHeight, frame: { l: box.left + b.l, t: box.top + b.t, r: box.left + b.r, b: box.top + b.b }, radius: 30, spread: wide ? 78 : 30 });
   lens?.fit(W, H, Math.min(devicePixelRatio || 1, 2));
-  Object.assign($('menu').style, { right: `${sw - line.right}px`, top: `${line.ruleY}px` });
+  Object.assign($('menu').style, { right: `${sw - line.right}px`, top: `${line.ruleY - 46}px` });
   const l = line.logo;
   Object.assign($('logo').style, { left: `${l.l}px`, top: `${l.t}px`, width: `${l.w}px`, height: `${l.h}px` });
   $('list').style.paddingTop = `${line.under - b.t + 12}px`;
@@ -835,7 +806,7 @@ function teach() {
   tell(sense?.alive ? 'Swipe to turn, tilt to look around.' : 'Swipe left to look around, up for the next.', 6500);
   if (calm || turn || drag || side) return;
   face(id(ch, 1));
-  build(shown, id(ch, 1), 'y', 1, 1);
+  build(shown, id(ch, 1), 'y', 1);
   turn.landed = () => arrive();
   turn.ramp = { at: performance.now(), from: 0, to: .2, ms: 420 };
   const mine = turn;
@@ -927,10 +898,8 @@ stage.addEventListener('pointermove', e => {
   if (c === ch && s === side) return;
   if (!turn || turn.dir !== dir) {
     if (turn) { cube.classList.remove('on'); turn = null; }
-    const box = $('view').getBoundingClientRect();
-    const lead = drag.axis === 'y' ? (drag.y - box.top) / H : (drag.x - box.left) / W;
     face(id(c, s));
-    build(shown, id(c, s), drag.axis, dir, Math.max(0, Math.min(2, Math.floor(lead * 3))));
+    build(shown, id(c, s), drag.axis, dir);
   }
   turn.aim = Math.min(1, Math.abs(d) / size);
 });
