@@ -59,8 +59,8 @@ function depthLens(canvas) {
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); } catch { return false; }
       const wide = canvas.width / canvas.height, film = 9 / 16;
       gl.uniform2f(CUT, Math.min(1, wide / film), Math.min(1, film / wide));
-      gl.uniform2f(LEAN, x * amount * .075, -y * amount * .035);
-      gl.uniform1f(ZOOM, 1 - .05 * amount);
+      gl.uniform2f(LEAN, x * amount * .045, -y * amount * .022);
+      gl.uniform1f(ZOOM, 1 - .03 * amount);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       return true;
     }

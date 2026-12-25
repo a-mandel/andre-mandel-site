@@ -45,12 +45,12 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 
 .halo,.grain{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .stage{position:relative;height:100%;width:100%;margin:0 auto;overflow:hidden;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none}
-@media (min-width:600px) and (min-height:561px){.stage{width:min(100%,56.25vh)}}
+@media (min-width:600px) and (min-height:561px){.stage{width:min(100%,56.25vh);overflow:visible}}
 
 /* the cube: a solid thing with a margin around it. .view is where its front stands, .held is how it sits in your hand */
-.view{position:absolute;perspective-origin:66% 6%;filter:saturate(.72) sepia(.05)}
+.view{position:absolute;perspective-origin:50% 4%;filter:saturate(.72) sepia(.05)}
 .held,.body,.cube,.world,.block{position:absolute;inset:0;transform-style:preserve-3d}
-.shadow{position:absolute;left:4%;right:-6%;bottom:-30px;height:58px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,.45) 55%,transparent);filter:blur(7px)}
+.shadow{position:absolute;left:-1%;right:-1%;bottom:-30px;height:58px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,.45) 55%,transparent);filter:blur(7px)}
 .front{position:absolute;inset:0;background:#141210;overflow:hidden;container-type:size}
 .front::after,.side::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(243,226,200,.2),inset 0 1px 0 rgba(255,244,226,.34)}
 .shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,rgba(255,244,226,0) 30%,rgba(255,244,226,.13) 46%,rgba(255,244,226,0) 62%) no-repeat;background-size:260% 100%;background-position:var(--shine,50%) 0}
@@ -82,7 +82,7 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 /* .grip has the same eye as .view, so the logo leans with the cube and stays on its corner */
 .grip,.mount{position:absolute;inset:0;pointer-events:none}
 .corner{position:absolute;pointer-events:none;background:radial-gradient(farthest-side at 100% 0,rgba(10,9,8,.86),rgba(10,9,8,.6) 45%,rgba(10,9,8,0));transition:opacity 1.2s}
-.splash .corner{opacity:0}
+.splash .corner,.reading .corner{opacity:0}
 .splash .mast{animation:dawn 2.2s .25s ease-in-out both}
 @keyframes dawn{from{opacity:0}}
 .mast{position:absolute;inset:0;pointer-events:none;overflow:visible}
@@ -106,7 +106,8 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .foot{position:absolute;left:var(--from);right:var(--column);bottom:var(--floor);pointer-events:none;transition:opacity .3s}
 /* on a short screen the cube comes down behind the words, which then get a soft shade of their own */
 .over .caption{text-shadow:0 0 14px #000,0 0 5px rgba(0,0,0,.8),0 1px 2px rgba(0,0,0,.7)}
-.over .front::before,.over .veil{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:150px;pointer-events:none;background:linear-gradient(to top,rgba(8,7,6,.78),rgba(8,7,6,.45) 50%,rgba(8,7,6,0))}
+.over .front::before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:150px;pointer-events:none;background:linear-gradient(to top,rgba(8,7,6,.78),rgba(8,7,6,.45) 50%,rgba(8,7,6,0))}
+.over.reading .caption{visibility:hidden!important}
 .caption{height:50px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
 .words{font-weight:400;font-size:min(5.6cqw,22px);line-height:1.3;white-space:nowrap}
 .caption p:not(.words){font-size:min(4.5cqw,19px);line-height:1.34;font-style:italic;text-wrap:balance}
@@ -147,27 +148,23 @@ body.splash{background:#000;cursor:pointer}
 .enter{position:absolute;left:50%;top:50%;width:200px;height:230px;margin:-115px 0 0 -100px;pointer-events:none}
 .stage .enter:not(:focus-visible){outline:none}
 
-/* CV, on paper */
-dialog{border:0;padding:0;margin:auto;width:100%;height:100%;max-width:none;max-height:none;background:var(--paper);color:var(--ink);overflow:hidden;container-type:size}
-dialog::backdrop{background:var(--room)}
-dialog[open]{animation:page .3s ease-out}
-@keyframes page{from{opacity:0}}
-@media (min-width:600px) and (min-height:561px){dialog{width:min(100%,56.25vh)}}
-.read{position:absolute;left:18px;right:18px;bottom:18px;overflow:auto;overscroll-behavior:contain;padding:10px 20px 40px 16px;scrollbar-width:none;user-select:text;-webkit-user-select:text}
-.read::-webkit-scrollbar{display:none}
-.read h2{font-weight:400;font-size:21px;line-height:1.35;margin-bottom:22px}
-.read h3{font-weight:400;font-size:15px;line-height:19px;font-style:italic;color:var(--ink-quiet);margin:24px 0 5px}
+/* the CV, a sheet of paper on its own side of the cube, under a dark band that leaves room for the logo */
+.paper{position:absolute;inset:0;overflow:hidden;background:#171513;transform:translateZ(1px)}
+.turning .held>.paper{visibility:hidden}
+.paper h2{position:absolute;left:18px;top:0;height:52px;line-height:54px;font-weight:400;font-size:min(3.9cqw,17px);letter-spacing:.1em;white-space:nowrap}
+.read{position:absolute;left:0;right:0;top:52px;bottom:0;overflow:hidden;background:var(--paper);color:var(--ink);padding:0 20px 34px 18px}
+.read:focus-visible{outline-offset:-4px}
+.read h3{font-weight:400;font-size:15px;line-height:19px;font-style:italic;color:var(--ink-quiet);margin:22px 0 5px}
 .read p{font-size:15px;line-height:1.5;text-transform:uppercase;letter-spacing:.09em}
 .read p+p{margin-top:12px}
 .read p.say{font-size:17px;text-transform:none;letter-spacing:0;font-style:italic;color:var(--say)}
 .read small{display:block;font-size:16px;line-height:1.45;margin-top:3px;text-transform:none;letter-spacing:0;font-style:italic;color:var(--say)}
 .read .credit{font-size:15px;line-height:1.5;color:var(--ink-quiet);margin-top:30px}
-.shut{position:absolute;font-size:15px;font-style:italic;color:var(--say);height:44px;min-width:44px;text-align:right}
 
 @media (max-height:480px){.reach h2{margin:0;font-size:18px}.reach{bottom:12px;gap:2px}}
 @container (max-height:716px){.list ul{display:grid;grid-template:repeat(7,auto)/1fr 1fr;grid-auto-flow:column;column-gap:24px}.list li:nth-child(8){border-top-color:transparent}.list button{font-size:15px;height:44px;white-space:nowrap}}
 @container (max-height:480px){.listing .mast g:first-of-type{opacity:0!important}.list ul{grid-template:repeat(5,auto)/1fr 1fr 1fr}.list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}.list li:nth-child(5n+1){border-top-color:transparent}}
-@media (prefers-reduced-motion:reduce){.rise{animation:none}dialog[open]{animation:none}.caption b,.foot,.menu,.logo,.list,.halo,.grain,.view,body{transition:none}}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}.caption b,.foot,.menu,.logo,.list,.halo,.grain,.view,body{transition:none}}
 </style>
 </head>
 <body class="splash">
@@ -181,45 +178,9 @@ dialog[open]{animation:page .3s ease-out}
         <div class="front" id="front"><div id="deck"></div><canvas class="lens" id="lens" aria-hidden="true"></canvas><div class="scrim"></div><div class="shine"></div></div>
       </div>
       <div class="cube" id="cube" aria-hidden="true"><div class="world" id="world"></div></div>
-      <div class="reach" id="reach" hidden>
-        <h2 class="caps">Let’s land yours</h2>
-        <a class="link" href="tel:+15104597686">510.459.7686</a>
-        <a class="link" href="mailto:andre.mandel@gmail.com">andre.mandel@gmail.com</a>
-        <button class="link" data-cv>Read the CV</button>
-      </div>
-    </div>
-    <i class="finger" id="finger" aria-hidden="true"></i>
-  </div>
-  <nav class="list" id="list" aria-label="Menu" inert><ul></ul></nav>
-  <div class="grip" id="grip"><div class="mount" id="mount"><div class="corner" id="corner"></div><svg class="mast" id="mast"></svg></div></div>
-  <button class="menu" id="menu" aria-expanded="false" aria-controls="list">Menu</button>
-  <button class="logo" id="logo" tabindex="-1" aria-label="Menu"></button>
-
-  <section class="foot" id="foot">
-    <div class="caption" id="caption"></div>
-    <p class="hint" id="hint"></p>
-    <div class="run"><i id="run"></i></div>
-    <div class="choice" id="choice" hidden>
-      <button class="link" id="watch">Keep watching</button>
-      <button class="link" id="mine">Turn it yourself</button>
-    </div>
-    <div class="bar" id="bar">
-      <button id="play" aria-label="Pause"></button>
-      <button id="sound" aria-label="Turn sound off"></button>
-      <button class="link" id="hear" hidden></button>
-      <button class="link" id="read-cv" data-cv hidden>Read the CV</button>
-      <button id="bar-cv" data-cv>CV</button>
-      <button id="skip" hidden>Skip</button>
-      <button id="where"><span class="caps"></span><span></span></button>
-    </div>
-  </section>
-
-  <button class="enter" id="enter" aria-label="Enter"></button>
-</main>
-
-<dialog id="cv" aria-label="CV">
-  <div class="read" id="read" tabindex="0">
-    <h2 class="caps">André Mandel, LEED&nbsp;AP</h2>
+      <div class="paper" id="paper" hidden>
+        <h2 class="caps">André Mandel, LEED&nbsp;AP</h2>
+        <div class="read" id="read" tabindex="0" role="region" aria-label="CV">
     <h3>Now</h3>
     <p>Residential designer and project manager<small>Modern custom homes, many of them prefab, from Bear Valley to Lake Tahoe and Mendocino to Monterey.</small></p>
 
@@ -255,10 +216,43 @@ dialog[open]{animation:page .3s ease-out}
     <h3>Speaks</h3>
     <p class="say">English, Portuguese, Spanish</p>
     <p class="say credit">The Tahoe and Oakland hills homes were designed and managed as lead designer and project manager at Clever Homes by Toby Long Design.</p>
+  
+        </div>
+      </div>
+      <div class="reach" id="reach" hidden>
+        <h2 class="caps">Let’s land yours</h2>
+        <a class="link" href="tel:+15104597686">510.459.7686</a>
+        <a class="link" href="mailto:andre.mandel@gmail.com">andre.mandel@gmail.com</a>
+        <button class="link" data-cv>Read the CV</button>
+      </div>
+    </div>
+    <i class="finger" id="finger" aria-hidden="true"></i>
   </div>
-  <svg class="mast" id="cvmast"></svg>
-  <button class="shut" id="shut">Close</button>
-</dialog>
+  <nav class="list" id="list" aria-label="Menu" inert><ul></ul></nav>
+  <div class="grip" id="grip"><div class="mount" id="mount"><div class="corner" id="corner"></div><svg class="mast" id="mast"></svg></div></div>
+  <button class="menu" id="menu" aria-expanded="false" aria-controls="list">Menu</button>
+  <button class="logo" id="logo" tabindex="-1" aria-label="Menu"></button>
+
+  <section class="foot" id="foot">
+    <div class="caption" id="caption"></div>
+    <p class="hint" id="hint"></p>
+    <div class="run"><i id="run"></i></div>
+    <div class="choice" id="choice" hidden>
+      <button class="link" id="watch">Keep watching</button>
+      <button class="link" id="mine">Turn it yourself</button>
+    </div>
+    <div class="bar" id="bar">
+      <button id="play" aria-label="Pause"></button>
+      <button id="sound" aria-label="Turn sound off"></button>
+      <button class="link" id="hear" hidden></button>
+      <button id="bar-cv" data-cv>CV</button>
+      <button id="skip" hidden>Skip</button>
+      <button id="where"><span class="caps"></span><span></span></button>
+    </div>
+  </section>
+
+  <button class="enter" id="enter" aria-label="Enter"></button>
+</main>
 
 <audio id="voice" preload="auto"></audio>
 <div id="safe" style="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"></div>
@@ -296,7 +290,7 @@ const STOPS = [
   {"key": "studio", "id": "x-oak-6468", "title": "Art studio", "group": "projects", "shots": [[0, "Oakland, 2003", "Geoffrey Holton & Associates"]], "sides": [["x-oak-6463", "Entry"], ["x-oak-6441", "Studio"], ["x-oak-plan", "Plan, 2003"], ["x-oak-6467", "Yellow gate"], ["x-oak-6464", "Side yard"]]},
   {"key": "shop", "id": "x-shop-key", "title": "Metal and glass", "group": "before", "shots": [[0, "Napa", "Kytin Design & Fabrication"]], "sides": [["x-shop-bench", "On the bench"], ["x-shop-look", "Keyhole door, inside"], ["x-shop-door", "Steel and glass door"]]},
   {"key": "restaurants", "id": "x-red-room", "title": "Restaurants", "group": "before", "shots": [[0, "San Francisco", "Helped a colleague"]], "sides": [["x-caf-front", "The bar, rendering"], ["x-caf-bar", "Dining side, rendering"]]},
-  {"key": "cv", "menu": "CV", "id": "x-652-draw", "title": "Over a decade", "group": "me", "shots": [[0, "As drawn", "Clever Homes"]], "sides": []},
+  {"key": "cv", "menu": "CV", "id": "cv", "title": "Over a decade", "group": "me", "shots": [[0, "Experience", "2002 to now"]], "sides": [["x-652-draw", "As drawn"]]},
   {"key": "contact", "id": "contact", "title": "Contact", "group": "me", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": []}
 ];
 /* the intro: which way it turns, what it says, how long it holds. Under thirty seconds in all */
@@ -325,7 +319,7 @@ const ICON = {
 /* The site opens quietly: pictures and a couple of words per chapter (quiet, in STORY).
    The narrative only plays once someone asks to hear it. */
 let quiet = true;
-const PACE = 1.3;              // how much faster than the narrative the quiet version moves
+const PACE = 1;                // how much faster than the narrative the quiet version moves
 
 /* splash, then intro, then choice. After that it is either free, your own hands, or story, which turns itself */
 let mode = 'splash', LIST = STOPS;
@@ -333,7 +327,7 @@ let ch = 0, side = 0;          // where you are: chapter up and down, image left
 let started = false, playing = false, ended = false, spoken = false, phrase = -1;
 let timer = null;              // stands in for the voice if a file will not play
 let touched = 0;               // when the visitor last did something
-let W = 0, H = 0, margin = 28;  // the front of the cube, and the room around it
+let W = 0, H = 0;              // the front of the cube
 
 /* ---------- pictures ---------- */
 const id = (c, s) => s ? LIST[c].sides[s - 1][0] : LIST[c].id;
@@ -476,32 +470,35 @@ function build(from, to, axis, dir) {
   });
   block.append(...[old, next, ...ends].map(x => x.f));
   world.replaceChildren(block);
-  /* how far it steps back so that its corners stay inside the margin */
-  const eye = parseFloat($('view').style.perspective), room = Math.max(D * .1, eye * Math.SQRT2 * D / (D + 2 * margin) - eye - D / 2);
-  turn = { from, to, axis, dir, way, spin, D, block, room, next: next.c, shades: [old.i, next.i, ends[0].i, ends[1].i], q: 0, aim: 0, landed: null, live: false, ramp: null, quick: '' };
+  turn = { from, to, axis, dir, way, spin, D, block, next: next.c, shades: [old.i, next.i, ends[0].i, ends[1].i], q: 0, aim: 0, landed: null, live: false, ramp: null, quick: '' };
+  /* paper turns as paper */
+  [[old, from], [next, to]].forEach(([p, name]) => {
+    if (name !== 'cv') return;
+    const sheet = $('paper').cloneNode(true), top = p === old ? $('read').scrollTop : 0;
+    sheet.hidden = false; sheet.removeAttribute('id'); sheet.lastElementChild.removeAttribute('id'); sheet.inert = true;
+    p.c.after(sheet); if (top) p.top = [sheet.lastElementChild, top];
+  });
   dress(old.c, from, false);
   turn.ready = dress(turn.next, to, true);
   pose();
   stage.classList.add('turning');
+  if (old.top) old.top[0].scrollTop = old.top[1];
 }
 function pose() {
-  const { block, q, D, spin, way, shades, quick, room } = turn;
+  const { block, q, D, spin, way, shades, quick } = turn;
   const u = Math.max(0, Math.min(1, q));
-  /* a long spin steps back once, stays there while the sides go by, and comes home on the last one */
-  const back = quick === 'first' ? Math.sin(Math.PI / 2 * u) : quick === 'middle' ? 1 : quick === 'last' ? Math.cos(Math.PI / 2 * u) : Math.sin(Math.PI * u);
-  block.style.transform = `translateZ(${(-D / 2 - back * room).toFixed(2)}px) ${spin}(${(-way * 90 * q).toFixed(3)}deg)`;
+  block.style.transform = `translateZ(${-D / 2}px) ${spin}(${(-way * 90 * q).toFixed(3)}deg)`;
   shades[0].style.opacity = (q * .42).toFixed(3);
   shades[1].style.opacity = ((1 - q) * .42).toFixed(3);
   shades[2].style.opacity = shades[3].style.opacity = quick ? 1 : Math.min(1, .42 + u * 3).toFixed(3);
 }
-/* how it sits in the hand: turned a little so that two more sides show, never quite still, and it follows the phone or the mouse */
-const lean = { x: -6, y: -6.5, mx: 0, my: 0 };
+/* how it sits in the hand: square to you and tipped forward just enough that its top always shows.
+   It answers the phone or the mouse a little and is otherwise still. */
+const TIP = -7, lean = { x: TIP, y: 0, mx: 0, my: 0 };
 let docked = 0;     // 0 while the logo is alone in the middle, 1 once it sits on the cube
 function hold(now, dt) {
-  const t = calm ? 0 : now / 1000, s = sense?.alive ? sense : { x: 0, y: 0 };
-  let y = -6.5 + 2 * Math.sin(t / 2.1) + .9 * Math.sin(t / 1.27 + 1) + s.x * 8 + lean.mx * 7;
-  let x = -6 + 1.4 * Math.sin(t / 2.7 + 2) + s.y * 5 + lean.my * 4;
-  if (turn) { if (turn.axis === 'y') { x = -10; y *= .4; } else { y = -12; x *= .4; } }
+  const s = sense?.alive && !turn ? sense : { x: 0, y: 0 };
+  const y = turn ? 0 : s.x * 3 + lean.mx * 2.5, x = TIP + (turn ? 0 : s.y * 2 + lean.my * 1.5);
   const k = 1 - Math.pow(.94, dt / 16.7);
   lean.y += (y - lean.y) * k; lean.x += (x - lean.x) * k;
   const p = pivot();
@@ -509,7 +506,7 @@ function hold(now, dt) {
   $('held').style.transform = pose(1);
   $('mount').style.transform = docked ? pose(docked) : 'none';
   $('shadow').style.transform = `translateX(${(-lean.y * 1.4).toFixed(1)}px)`;
-  stage.style.setProperty('--shine', `${(50 + (lean.y + 6.5) * 9).toFixed(1)}%`);
+  stage.style.setProperty('--shine', `${(50 + lean.y * 9).toFixed(1)}%`);
 }
 function spinOn(dt) {
   const t = turn;
@@ -561,7 +558,7 @@ function commit(c, s) {
   const newChapter = c !== ch || !started;
   ch = c; side = s;
   if (newChapter) enter();
-  else { run(id(ch, side)); label(); if (spoken && side === 0) touched = 0; }
+  else { card(mode === 'free' && !side ? LIST[ch].key : ''); run(id(ch, side)); label(); }
 }
 function arrive() {
   show(id(ch, side));
@@ -570,7 +567,7 @@ function arrive() {
   requestAnimationFrame(() => requestAnimationFrame(() => $('body').classList.remove('dim')));
   if (playing || side) run(id(ch, side));
 }
-function move(axis, dir, ms) {
+function move(axis, dir, ms, auto) {
   settle();
   const [c, s] = goal(axis, dir);
   if (c === ch && s === side) return;
@@ -581,6 +578,7 @@ function move(axis, dir, ms) {
   if (calm) return arrive();
   turn.live = true;
   turn.landed = arrive;
+  turn.auto = auto;            // it turned by itself, so a swipe that lands on top of it does not add a second turn
   turn.ramp = { at: performance.now(), from: 0, to: 1, ms: ms || 620 };
 }
 function jump(c) {
@@ -602,7 +600,7 @@ function whirl(to) {
   let k = ch, at = performance.now();
   whirling = true;
   face(id(to, 0)); run(id(to, 0));
-  card(false); $('hint').classList.remove('on');
+  card(''); $('hint').classList.remove('on');
   const next = () => {
     k += dir;
     const quick = k === to ? 'last' : k === ch + dir ? 'first' : 'middle', ms = beat * { first: 2, middle: 1, last: 3.4 }[quick];
@@ -704,7 +702,7 @@ function enter() {
   if (mode !== 'story') {
     face(id(ch, 0)); $('hint').classList.remove('on');
     say(mode === 'choice' ? 'Your turn' : LIST[ch].title);
-    card(LIST[ch].key === 'contact' && mode === 'free');
+    card(mode === 'free' ? LIST[ch].key : '');
     playing = true; run(id(ch, 0));
     label(); buttons();
     return;
@@ -714,7 +712,7 @@ function enter() {
   face(id(ch, 0));
   try { film(id(ch, 0)).currentTime = 0; } catch {}
   $('caption').replaceChildren();
-  card(false);
+  card('');
   label();
   start();
 }
@@ -746,7 +744,7 @@ function finish() {
 
 /* ---------- what is written on the glass ---------- */
 const halo = haloLight($('halo'), $('grain'), { still: calm });
-const mast = masthead($('mast')), cvMast = masthead($('cvmast'));
+const mast = masthead($('mast'));
 /* the menu: every stop, and the way back into the story */
 const rows = [...STOPS.map((x, i) => [x.menu || x.title, x.group !== STOPS[i - 1]?.group && i > 0, () => visit(i)]), ['Keep watching', true, watch]].map(([name, fresh, go]) => {
   const li = document.createElement('li'), b = document.createElement('button');
@@ -774,24 +772,23 @@ function layout() {
   const app = matchMedia('(display-mode: standalone)').matches;
   const top = Math.max(safe + 4, app ? 40 : low ? 8 : 18), inset = low ? 18 : sw < 376 ? 16 : 22, base = Math.max(low ? 14 : 12, foot);
   /* the crossbar of the A is the top edge of the cube and its tail runs down the right edge, so the logo sits on the corner */
-  const size = low ? 58 : 78, t = Math.round(top + size * .609), side = low ? 30 : Math.round(sw * .072);
+  const size = low ? 58 : 78, t = Math.round(top + size * .609);
   /* the words go under the cube when there is height for them, otherwise over its foot. The controls always stay under it */
   const bar = 60, words = 74, v = $('view').style;
-  margin = low ? 8 : 10;
   let l;
   if (low) { H = sh - t - 34; W = Math.min(sw * .5, H * 1.4); l = Math.max(30, foot); }
   else {
-    W = sw - 14 - side;
+    W = sw - 26;
     const under = sh - base - bar - words - 14 - t, over = under < W * 1.55;
     stage.classList.toggle('over', over);
     H = Math.min(over ? under + words : under, W * 1.8);
-    W = Math.min(W, H * .78); l = (sw - W) / 2 - (side - 14) / 2 + 5;
+    W = Math.min(W, H * .78); l = (sw - W) / 2;
   }
   W = Math.round(W); H = Math.round(H); l = Math.round(l);
   v.left = `${l}px`; v.top = `${t}px`; v.width = `${W}px`; v.height = `${H}px`;
   v.perspective = `${Math.round(Math.max(W, H) * 2.7)}px`;
   line = mast.layout({ w: sw, h: sh, top, size, inset: sw - l - W, base, corner: Math.min(W * .62, 230) });
-  Object.assign($('grip').style, { perspective: v.perspective, perspectiveOrigin: `${l + W * .66}px ${t + H * .06}px` });
+  Object.assign($('grip').style, { perspective: v.perspective, perspectiveOrigin: `${l + W * .5}px ${t + H * .04}px` });
   $('mount').style.transformOrigin = `${l + W / 2}px ${t + H / 2}px`;
   Object.assign($('corner').style, { left: `${l + W - 190}px`, top: `${t}px`, width: '190px', height: '170px' });
   $('deck').style.cssText = 'position:absolute;inset:0';
@@ -819,10 +816,16 @@ function label() {
   a.textContent = say[0]; b.textContent = say[1];
   $('where').setAttribute('aria-label', n > 1 ? `${say.join(', ')}. Show the next image` : say.join(', '));
 }
-function card(on) {
-  $('reach').hidden = !on;
-  $('caption').style.visibility = on ? 'hidden' : '';
-  document.querySelector('.scrim').classList.toggle('deep', on);
+/* the two sides with something to read on them */
+function card(key) {
+  const contact = key === 'contact', cv = key === 'cv';
+  $('reach').hidden = !contact;
+  const fresh = cv && $('paper').hidden;
+  $('paper').hidden = !cv;
+  if (fresh) { cancelAnimationFrame(gliding); $('read').scrollTop = 0; }
+  stage.classList.toggle('reading', cv);
+  $('caption').style.visibility = contact ? 'hidden' : '';
+  document.querySelector('.scrim').classList.toggle('deep', contact);
 }
 function buttons() {
   const p = $('play'), s = $('sound');
@@ -833,8 +836,7 @@ function buttons() {
   const story = mode === 'story', intro = mode === 'intro';
   $('hear').hidden = !story || !quiet || ch !== 0 || side > 0 || ended;
   s.hidden = !story || !$('hear').hidden;
-  $('read-cv').hidden = mode !== 'free' || LIST[ch].key !== 'cv';
-  $('skip').hidden = !intro; $('bar-cv').hidden = intro || !$('read-cv').hidden || !$('hear').hidden;
+  $('skip').hidden = !intro; $('bar-cv').hidden = intro || !$('hear').hidden || (mode === 'free' && LIST[ch].key === 'cv');
   $('bar').hidden = mode === 'choice';
 }
 function say(words, still) {
@@ -846,13 +848,13 @@ let lit = 0;
 function draw() {
   if (mode !== 'story') {        // the line under the words is how far through the portfolio you are
     label();
-    lit += ((ch + 1) / LIST.length - lit) * .1;
+    lit += ((reading() ? $('read').scrollTop / Math.max(1, room()) * .96 + .04 : (ch + 1) / LIST.length) - lit) * .1;   // or through the CV
     track(lit > .998 ? 1 : lit);
     return;
   }
   if (quiet) {
     const t = clock() / span() * LIST[ch].dur, end = ch === LIST.length - 1 && (ended || t > 1.2);
-    if ($('reach').hidden === end) card(end);
+    if ($('reach').hidden === end) card(end ? 'contact' : '');
     if (phrase !== 'quiet') { phrase = 'quiet'; say(LIST[ch].quiet); }
     label();
     track(ended ? 1 : Math.min(1, t / LIST[ch].dur));
@@ -861,7 +863,7 @@ function draw() {
   const c = LIST[ch], t = spoken ? c.dur : clock() / span() * c.dur;
   let k = -1;
   c.cues.forEach((q, i) => { if (t >= q[0] - .08) k = i; });
-  if (ch === LIST.length - 1) { const on = ended || k >= 3; if ($('reach').hidden === on) card(on); }
+  if (ch === LIST.length - 1) { const on = ended || k >= 3; if ($('reach').hidden === on) card(on ? 'contact' : ''); }
   if (k !== phrase) {
     phrase = k;
     const p = document.createElement('p');
@@ -934,7 +936,7 @@ function intro(now) {
   if (step === INTRO.length) { nextTurn = Infinity; return choose(); }
   const [axis, dir, words, hold] = INTRO[step++];
   hand(axis, dir);
-  move(axis, dir, 900);
+  move(axis, dir, 900, true);
   if (words) tell(words, hold + 600);
   nextTurn = now + 900 + hold;
 }
@@ -971,15 +973,20 @@ stage.addEventListener('pointermove', e => {
   drag.far = Math.max(drag.far, Math.hypot(dx, dy));
   if (!started) return;
   if (!drag.axis) {
-    if (drag.far < 9) return;
+    if (drag.far < 12) return;
     drag.axis = Math.abs(dx) > Math.abs(dy) ? 'y' : 'x';
-    settle(); mine();
+    if (reading() && drag.axis === 'x' && canRead(-dy)) drag.page = $('read').scrollTop + dy;
+    else if (turn?.auto && turn.axis === drag.axis && turn.dir === ((drag.axis === 'y' ? dx : dy) < 0 ? 1 : -1)) drag.spent = true;
+    else settle();
+    mine();
   }
+  if (drag.spent) return;
   const d = drag.axis === 'y' ? dx : dy, size = drag.axis === 'y' ? W : H * .62;
   const dir = d < 0 ? 1 : -1;
   drag.last.push([performance.now(), d]);
   if (drag.last.length > 6) drag.last.shift();
   drag.d = d;
+  if (drag.page != null) { $('read').scrollTop = drag.page - dy; return; }
   if (calm) return;
   const [c, s] = goal(drag.axis, dir);
   if (c === ch && s === side) return;
@@ -998,11 +1005,13 @@ function lift(e) {
   if (e.type === 'pointercancel') { if (turn && !turn.landed) { turn.aim = 0; turn.landed = arrive; } return; }
   feel();
   if (!started) return begin();
+  if (g.spent) return;
   if (!g.axis) { if (performance.now() - g.at < 450) toggle(); return; }
   const a = g.last[0], b = g.last[g.last.length - 1];
   const speed = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0, dir = g.d < 0 ? 1 : -1;
   const far = Math.abs(g.d) / (g.axis === 'y' ? W : H * .62);
-  const yes = (far > .28 && speed * -dir > -.15) || (speed * -dir > .3 && Math.abs(g.d) > 24);
+  if (g.page != null) { glide(-speed); return; }
+  const yes = (far > .3 && speed * -dir > -.15) || (speed * -dir > .4 && Math.abs(g.d) > 34);
   $('hint').classList.remove('on');
   if (calm) { if (yes) move(g.axis, dir); return; }
   if (!turn) return;
@@ -1023,28 +1032,42 @@ addEventListener('pointermove', e => {
 stage.addEventListener('pointerup', lift);
 stage.addEventListener('pointercancel', lift);
 
-let wheel = 0, wheelAt = 0;
+/* A trackpad keeps rolling after the fingers lift, for a second or more. All of that is still one swipe:
+   the next turn needs a pause, or a push clearly harder than the roll it interrupts. */
+let wheel = 0, wheelAt = 0, wheelLast = 0, wheelPush = 0, spent = false, low = 0;
 stage.addEventListener('wheel', e => {
   if (stage.classList.contains('listing')) return;
   e.preventDefault();
-  const now = performance.now(), side = Math.abs(e.deltaX) > Math.abs(e.deltaY), d = side ? e.deltaX : e.deltaY;
-  if (!started || now - wheelAt < 700) return;
+  const now = e.timeStamp, across = Math.abs(e.deltaX) > Math.abs(e.deltaY), d = across ? e.deltaX : e.deltaY, push = Math.abs(d);
+  const gap = now - wheelLast;
+  if (gap > 450 || (gap > 160 && push > wheelPush * 1.2)) { spent = false; wheel = 0; }
+  else if (spent) {
+    low = Math.min(low, push);
+    if (now - wheelAt > 500 && push > low * 3 + 14) { spent = false; wheel = 0; }
+  }
+  wheelLast = now; wheelPush = push;
+  if (!started || spent) return;
+  if (!across && reading() && canRead(d)) { $('read').scrollTop += d; wheelAt = now; wheel = 0; paged = now; return; }
+  if (now - paged < 400) { paged = now; return; }      // the end of the page is not yet a turn
   wheel = Math.sign(d) === Math.sign(wheel) ? wheel + d : d;
-  if (Math.abs(wheel) < 30) return;
+  if (Math.abs(wheel) < 40) return;
+  spent = true; low = Infinity;
   wheelAt = touched = now;
+  const absorbed = turn?.auto && turn.axis === (across ? 'y' : 'x') && turn.dir === Math.sign(wheel);
   mine();
-  move(side ? 'y' : 'x', Math.sign(wheel));
-  wheel = 0;
+  if (!absorbed) move(across ? 'y' : 'x', Math.sign(wheel));
 }, { passive: false });
 
 addEventListener('keydown', e => {
-  if ($('cv').open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (stage.classList.contains('listing')) {
     const i = rows.indexOf(document.activeElement), by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (e.key === 'Escape') { listing(false); $('menu').focus(); }
     else if (by) { e.preventDefault(); rows[wrap(i < 0 && by < 0 ? -1 : i + by, rows.length)].focus(); }
     return;
   }
+  const page = { ArrowDown: 80, ArrowUp: -80, PageDown: H * .7, PageUp: H * -.7 }[e.key];
+  if (page && reading() && canRead(page)) { e.preventDefault(); touched = performance.now(); $('read').scrollTop += page; return; }
   const way = { ArrowDown: ['x', 1], ArrowUp: ['x', -1], ArrowRight: ['y', 1], ArrowLeft: ['y', -1] }[e.key];
   if (way) { e.preventDefault(); touched = performance.now(); if (!started) return begin(); mine(); move(...way); }
   else if (e.key === ' ' && started && !e.target.closest('button,a')) { e.preventDefault(); toggle(); }
@@ -1061,27 +1084,25 @@ $('watch').addEventListener('click', watch);
 $('mine').addEventListener('click', () => { mine(); tell('Swipe it sideways, or swipe it up.', 6000); });
 
 /* ---------- the CV ---------- */
-let resume = false;
-function cvLine() {
-  const r = $('read'), most = r.scrollHeight - r.clientHeight;
-  cvMast.progress(most > 4 ? Math.max(.02, r.scrollTop / most) : 1);
+/* It scrolls on its side of the cube. At either end of the sheet the next swipe turns the cube again. */
+const CV = STOPS.findIndex(x => x.key === 'cv');
+let paged = 0, gliding = 0;
+const reading = () => !$('paper').hidden;
+const room = () => $('read').scrollHeight - $('read').clientHeight;
+const canRead = d => d > 0 ? $('read').scrollTop < room() - 2 : $('read').scrollTop > 1;
+/* it keeps rolling a little after the finger lifts */
+function glide(speed) {
+  cancelAnimationFrame(gliding);
+  let at = performance.now(), y = $('read').scrollTop;
+  if (calm) return;
+  const next = now => {
+    const dt = Math.min(40, now - at); at = now;
+    y += speed * dt; speed *= Math.pow(.955, dt / 16.7); $('read').scrollTop = y;
+    if (Math.abs(speed) > .02 && !drag && reading()) gliding = requestAnimationFrame(next);
+  };
+  gliding = requestAnimationFrame(next);
 }
-function cvLayout() {
-  const d = $('cv'), top = Math.max(18, parseFloat(getComputedStyle($('safe')).paddingTop) + 4 || 18);
-  cvMast.color('#1B1A18');
-  const l = cvMast.layout({ w: d.clientWidth, h: d.clientHeight, top, inset: 14 });
-  $('read').style.top = `${Math.max(l.ruleY + 46, l.under + 10)}px`;
-  Object.assign($('shut').style, { top: `${l.ruleY + 2}px`, right: `${d.clientWidth - l.right}px` });
-  cvLine();
-}
-document.querySelectorAll('[data-cv]').forEach(b => b.addEventListener('click', () => {
-  resume = playing && !ended;
-  if (resume) pause();
-  $('cv').showModal(); $('read').scrollTop = 0; cvLayout(); $('shut').focus();
-}));
-$('read').addEventListener('scroll', cvLine, { passive: true });
-$('shut').addEventListener('click', () => $('cv').close());
-$('cv').addEventListener('close', () => { if (resume) start(); resume = false; touched = performance.now(); });
+document.querySelectorAll('[data-cv]').forEach(b => b.addEventListener('click', () => { touched = performance.now(); mine(); visit(CV); }));
 
 let away = false;
 document.addEventListener('visibilitychange', () => {
@@ -1089,7 +1110,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && playing) { away = !ended; pause(); }
   else if (!document.hidden && away) { away = false; start(); }
 });
-addEventListener('resize', () => { settle(); layout(); if ($('cv').open) cvLayout(); });
+addEventListener('resize', () => { settle(); layout(); });
 
 /* ---------- every frame ---------- */
 let before = performance.now();
@@ -1114,7 +1135,7 @@ function tick(now) {
     if (!spoken && (timer ? a >= d : voice.ended)) finish();
     if (!taught && ch === 0 && a > 3.2 && !turn && !drag) teach();
     /* go on by itself, unless you are still looking around */
-    if (spoken && !ended && !turn && !drag && (!side || now - touched > 7000)) move('x', 1, 760);
+    if (spoken && !ended && !turn && !drag && now - touched > (side ? 7000 : 4000)) move('x', 1, 900, true);
     else if (spoken && side && !ended && !$('hint').classList.contains('on')) tell('Swipe up for the next one.', 7000);
     draw();
   }
