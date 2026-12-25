@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>André Mandel</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Modern homes, from first sketch to keys.">
+<meta property="og:title" content="André Mandel">
+<meta property="og:description" content="Modern homes, from first sketch to keys.">
+<meta property="og:image" content="https://a-mandel.github.io/andre-mandel-site/reel/card.jpg">
+<meta property="og:url" content="https://a-mandel.github.io/andre-mandel-site/reel/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#171615">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+@font-face{font-family:"Tenor Sans";src:url("fonts/tenor.woff2") format("woff2");font-display:swap}
+
+/* Dark gray, bronze, white, light gray, and that's it (André, 12/24/26).
+   The picture sits inside the frame, brushed metal and a slow bronze light live outside it. */
+:root{
+  --type:"Tenor Sans",Optima,"Gill Sans",sans-serif;
+  --ink:#1b1a18;
+  --ink-quiet:#625c53;
+  --say:#3f3c37;
+  --bronze:#c79a66;
+  --film:#f3efe6;
+  --paper:#e8e6e2;
+  --room:#171615;
+  --spoken:min(6.4cqw,3.8cqh,28px);
+  --column:42px;
+  --floor:22px;
+}
+
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--room);color:var(--film);font-family:var(--type);-webkit-text-size-adjust:100%;overflow:hidden;overscroll-behavior:none}
+button,a{font:inherit;color:inherit;text-decoration:none}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button,a,.stage{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+[hidden]{display:none!important}
+.caps{text-transform:uppercase;letter-spacing:.14em;font-style:normal}
+.brush{display:block;height:8px;width:100%;color:currentColor}
+
+.halo,.grain{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.stage{position:relative;height:100%;width:100%;margin:0 auto;overflow:hidden;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none}
+@media (min-width:600px) and (min-height:561px){.stage{width:min(100%,56.25vh)}}
+
+/* the picture, cut to the shape of the frame */
+.view{position:absolute;background:#0d0c0c;overflow:hidden;container-type:size;filter:saturate(.68) sepia(.06)}   /* the pictures lean toward the same few tones */
+
+/* the face you are looking at */
+.face{position:absolute;inset:0;background:var(--room) center/cover no-repeat;visibility:hidden}
+.face.on{visibility:visible}
+.face{overflow:hidden}
+/* the film is 900 x 1600 with its depth in a strip below, so it is sized to leave the strip off the glass */
+.face video{position:absolute;--w:calc(max(100cqw,56.25cqh)*1.004);width:var(--w);height:calc(var(--w)*20/9);max-width:none;left:calc(50cqw - var(--w)/2);top:calc(50cqh - var(--w)*8/9);object-fit:fill;display:block}
+.lens{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none}
+.lens.on{visibility:visible}
+
+/* the cube, only on screen while it turns */
+.cube{position:absolute;inset:0;background:var(--room);perspective-origin:50% 50%;visibility:hidden}
+.cube.on{visibility:visible}
+.world,.slab{position:absolute;transform-style:preserve-3d}
+.world{inset:0}
+.side{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.side canvas{display:block;width:100%;height:100%}
+.side i{position:absolute;inset:0;background:#000;opacity:0}
+.cap{position:absolute;background:#141312}
+
+
+.scrim{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(to bottom,rgba(8,8,8,.7),rgba(8,8,8,.46) 16%,rgba(8,8,8,0) 36%),
+  linear-gradient(to bottom,rgba(8,8,8,0) 44%,rgba(8,8,8,.62) 72%,rgba(8,8,8,.86))}
+.scrim::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,8,8,0) 34%,rgba(8,8,8,.78) 62%);opacity:0;transition:opacity .5s}
+.scrim.deep::after{opacity:1}
+
+/* masthead, hairline, chapters */
+.mast{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.menu{position:absolute;display:flex;justify-content:space-between;transition:opacity .3s}
+.menu button{font-size:14px;font-style:italic;line-height:1;height:44px;white-space:nowrap}
+.menu button:nth-child(n+2){padding-left:3px}
+.mark{position:absolute;left:0;top:0;width:48px;height:7px;pointer-events:none;transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .3s}
+.mark svg{width:48px;height:7px;display:block}
+
+/* the words */
+.foot{position:absolute;left:var(--column);right:var(--column);bottom:calc(var(--floor) + 6px);pointer-events:none;transition:opacity .3s}
+.hint{font-size:15px;line-height:21px;font-style:italic;margin-bottom:14px;opacity:0;transition:opacity .4s}
+.hint.on{opacity:1}
+/* a couple of words, or the narrative once it is asked for */
+.words{font-weight:400;font-size:min(7.4cqw,4.4cqh,32px);line-height:1.28;text-wrap:balance}
+.caption{font-size:var(--spoken);line-height:1.42;font-style:italic;min-height:calc(var(--spoken)*1.42*2);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
+.caption p{text-wrap:balance}
+.caption .words{font-style:normal}
+.caption b{font-weight:400;opacity:.5;transition:opacity .16s linear}
+.caption b.said{opacity:1}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.bar{display:flex;align-items:center;margin:12px 0 0 -13px;height:48px}
+.bar button{pointer-events:auto;min-width:44px;height:48px;display:grid;place-items:center;font-size:15px}
+.bar svg{width:22px;height:22px;display:block}
+.bar #where{flex:1;min-width:0;display:block;place-items:normal;text-align:right;font-size:14px;line-height:19px;align-self:center}
+.bar #where .caps{font-size:13px;letter-spacing:.1em;margin-right:-.1em}
+.bar #where span+span{font-style:italic;font-size:13px}
+.bar #where span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar #where span+span{opacity:.84}
+
+/* last chapter */
+.reach{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.reach h2{font-weight:400;font-size:min(6.2cqw,26px);line-height:1.3;margin-bottom:10px;text-wrap:balance}
+/* anything to press: plain italic over a hairline of bronze */
+.link{display:inline-flex;vertical-align:bottom;align-items:center;gap:10px;min-height:46px;font-size:19px;font-style:italic;border-bottom:1px solid var(--bronze);pointer-events:auto}
+.link svg{width:20px;height:20px}
+.reach .link+.link{margin-top:2px}
+
+/* the opening: the house in the dark and two words */
+.open{position:absolute;left:var(--column);right:var(--column);bottom:calc(var(--floor) + 82px);transition:opacity .4s}
+.opening .menu,.opening .mark,.opening .foot{opacity:0;pointer-events:none;visibility:hidden}
+.stage:not(.opening) .open{opacity:0;pointer-events:none;visibility:hidden}
+
+/* CV, on paper */
+dialog{border:0;padding:0;margin:auto;width:100%;height:100%;max-width:none;max-height:none;background:var(--paper);color:var(--ink);overflow:hidden;container-type:size}
+dialog::backdrop{background:var(--room)}
+dialog[open]{animation:page .3s ease-out}
+@keyframes page{from{opacity:0}}
+@media (min-width:600px) and (min-height:561px){dialog{width:min(100%,56.25vh)}}
+.read{position:absolute;left:18px;right:18px;bottom:18px;overflow:auto;overscroll-behavior:contain;padding:10px 20px 40px 16px;scrollbar-width:none;user-select:text;-webkit-user-select:text}
+.read::-webkit-scrollbar{display:none}
+.read h2{font-weight:400;font-size:21px;line-height:1.35;margin-bottom:22px}
+.read h3{font-weight:400;font-size:15px;line-height:19px;font-style:italic;color:var(--ink-quiet);margin:24px 0 5px}
+.read p{font-size:15px;line-height:1.5;text-transform:uppercase;letter-spacing:.09em}
+.read p+p{margin-top:12px}
+.read p.say{font-size:17px;text-transform:none;letter-spacing:0;font-style:italic;color:var(--say)}
+.read small{display:block;font-size:16px;line-height:1.45;margin-top:3px;text-transform:none;letter-spacing:0;font-style:italic;color:var(--say)}
+.read .credit{font-size:15px;line-height:1.5;color:var(--ink-quiet);margin-top:30px}
+.shut{position:absolute;font-size:15px;font-style:italic;color:var(--say);height:44px;min-width:44px;text-align:right}
+
+@media (max-height:560px){.caption{min-height:0}:root{--spoken:min(6.5cqw,6cqh,24px)}.bar{margin-top:4px}.hint{margin-bottom:6px}.reach{flex-flow:row wrap;column-gap:22px}.reach h2{width:100%;font-size:20px;margin:0}}
+@media (max-width:420px){.menu button{font-size:13px}}
+@media (max-height:480px){.scrim::after{opacity:.7}}
+@media (max-width:375px){.menu button{font-size:13px;letter-spacing:-.025em}.menu button:nth-child(n+2){padding-left:0}}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}dialog[open]{animation:none}.mark,.caption b,.open,.foot,.menu{transition:none}}
+</style>
+</head>
+<body>
+<canvas class="halo" id="halo" aria-hidden="true"></canvas>
+<canvas class="grain" id="grain" aria-hidden="true"></canvas>
+<main class="stage opening" id="stage">
+  <div class="view" id="view">
+  <div id="deck"></div>
+  <canvas class="lens" id="lens" aria-hidden="true"></canvas>
+  <div class="cube" id="cube" aria-hidden="true"><div class="world" id="world"></div></div>
+  <div class="scrim"></div>
+  </div>
+  <svg class="mast" id="mast"></svg>
+  <nav class="menu" id="menu" aria-label="Chapters"></nav>
+  <div class="mark" id="mark"></div>
+
+  <section class="foot" id="foot">
+    <p class="hint" id="hint"></p>
+    <div class="caption" id="caption"></div>
+    <button class="link" id="hear" hidden></button>
+    <div class="reach" id="reach" hidden>
+      <h2 class="caps">Let’s land yours</h2>
+      <a class="link" href="tel:+15104597686">510.459.7686</a>
+      <a class="link" href="mailto:andre.mandel@gmail.com">andre.mandel@gmail.com</a>
+      <button class="link" data-cv>Read the CV</button>
+    </div>
+    <div class="bar">
+      <button id="play" aria-label="Pause"></button>
+      <button id="sound" aria-label="Turn sound off"></button>
+      <button data-cv>CV</button>
+      <button id="where"><span class="caps"></span><span></span></button>
+    </div>
+  </section>
+
+  <section class="open" id="open">
+    <h1 class="caps words" id="hello"></h1>
+  </section>
+</main>
+
+<dialog id="cv" aria-label="CV">
+  <div class="read" id="read" tabindex="0">
+    <h2 class="caps">André Mandel, LEED&nbsp;AP</h2>
+    <h3>Now</h3>
+    <p>Residential designer and project manager<small>Modern custom homes, many of them prefab, from Bear Valley to Lake Tahoe and Mendocino to Monterey.</small></p>
+
+    <h3>2026 to now</h3>
+    <p>ANDRÉ MANDEL<small>Principal and lead designer. Residential design from concept through design review, with a licensed architect of record for the permit set.</small></p>
+    <h3>Since 2014</h3>
+    <p>Clever Homes by Toby Long Design<small>Lead designer and project manager. Prefab and modular homes from schematic design through design review, permits and construction.</small></p>
+    <h3>From 2007</h3>
+    <p>San Francisco restaurants, homes and retail<small>Freelance designer with Consortium, Cipriani Studios, Sidewalk Studio and others.</small></p>
+    <h3>2006 to 2007</h3>
+    <p>Kytin Design &amp; Fabrication, Oakland<small>Project manager. Custom metal and glass: shop drawings, quoting, material and installation.</small></p>
+    <h3>2004 to 2005</h3>
+    <p>Kuth Ranieri, San Francisco</p>
+    <h3>2002 to 2004</h3>
+    <p>Geoffrey Holton &amp; Associates, Oakland<small>Intern, then designer. The corrugated metal studio for two artists was the first project he managed.</small></p>
+
+    <h3>Expertise</h3>
+    <p class="say">Prefab and modular planning, trucking and crane logistics</p>
+    <p class="say">Mountain sites: snow load, fire hardening, access and short seasons</p>
+    <p class="say">Design review, entitlement and permits</p>
+    <p class="say">Rendering and visualization</p>
+
+    <h3>Recognition</h3>
+    <p>AIA San Francisco Best of the Bay, 2005<small>Merit award, urban design, with Kuth Ranieri</small></p>
+    <p>Museum of Contemporary Art, Luther Burbank Center, 2004<small>Finalist, with Jensen &amp; Macy</small></p>
+    <p>Palisades Glacier Mountain Hut, 2003<small>Honorable mention, with Ellipsis A+D and Geoffrey Holton &amp; Associates</small></p>
+    <p>FutureVision: Leisure, 2002<small>Third prize</small></p>
+    <p>ACADIA Digital Design Exhibition, 2002<small>Honorable mention</small></p>
+
+    <h3>School</h3>
+    <p>The Ohio State University<small>B.S. in Architecture, cum laude, 2002</small></p>
+    <p>Università di Camerino<small>Ascoli Piceno, Italy, 2001</small></p>
+    <h3>Speaks</h3>
+    <p class="say">English, Portuguese, Spanish</p>
+    <p class="say credit">The Tahoe and Oakland hills homes were designed and managed as lead designer and project manager at Clever Homes by Toby Long Design.</p>
+  </div>
+  <svg class="mast" id="cvmast"></svg>
+  <button class="shut" id="shut">Close</button>
+</dialog>
+
+<audio id="voice" preload="auto"></audio>
+<div id="safe" style="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"></div>
+
+<script src="masthead.js"></script>
+<script src="halo.js"></script>
+<script src="tilt.js"></script>
+<script>
+{
+/* THE STORY. One video (clips/ID.mp4) and one voice file (voice/ID.mp3) per chapter,
+   plus a silent loop for each image you reach by turning sideways (clips/x-NAME.mp4).
+   To change the order, move a chapter.
+   To swap in a new recording, replace the MP3. Captions and picture stretch to fit its length. */
+const STORY = [
+  {"id": "martis", "act": "Experience", "title": "Martis Camp", "quiet": "Safe landings", "dur": 6.03, "cues": [[0.35, 2.06, "Hi, I'm André Mandel."], [2.41, 3.45, "I design modern homes"], [3.45, 5.29, "for the mountains and the coast."]], "shots": [[0, "Tahoe", "Clever Homes"], [2.29, "Tahoe", "Clever Homes"], [2.86, "Tahoe", "Clever Homes"], [3.33, "Tahoe", "Clever Homes"], [4.1, "Tahoe", "Clever Homes"], [4.88, "Tahoe", "Clever Homes"]], "sides": [["x-650-02", "Great room"], ["x-650-atrium", "Atrium"], ["x-650-04", "Stair"], ["x-651-05", "Sunset"], ["x-651-great", "Great room"], ["x-651-07", "Fire terrace"], ["x-652-07", "Evening deck"]]},
+  {"id": "oakland", "act": "Experience", "title": "Where it started", "quiet": "Where it started", "dur": 13.65, "cues": [[0.35, 2.39, "So, I got started this way."], [2.87, 4.28, "I graduated in Ohio,"], [4.42, 5.3, "moved out west,"], [5.4, 7.73, "and landed my first project in California."], [8.31, 10.01, "A corrugated metal art studio,"], [10.18, 11.79, "all on a two foot module."], [12.33, 12.91, "Hold on to that."]], "shots": [[0, "Oakland, 2003", "Geoffrey Holton & Associates"], [2.75, "Oakland, 2003", "Geoffrey Holton & Associates"], [4.3, "Oakland, 2003", "Geoffrey Holton & Associates"], [5.28, "Oakland, 2003", "Geoffrey Holton & Associates"], [8.19, "Oakland, 2003", "Geoffrey Holton & Associates"], [10.06, "Oakland, 2003", "Geoffrey Holton & Associates"]], "sides": [["x-oak-6463", "Entry"], ["x-oak-6441", "Studio"], ["x-oak-plan", "Plan, 2003"], ["x-oak-6467", "Yellow gate"], ["x-oak-6464", "Side yard"]]},
+  {"id": "shop", "act": "Experience", "title": "Metal and glass", "quiet": "Made by hand", "dur": 7.19, "cues": [[0.35, 1.95, "Then a metal and glass shop"], [2.09, 2.75, "called Kytin."], [3.2, 4.07, "This keyhole door"], [4.07, 5.05, "went from our bench"], [5.11, 6.45, "to a winery in Napa."]], "shots": [[0, "Oakland", "Kytin Design & Fabrication"], [1.97, "Oakland", "Kytin Design & Fabrication"], [3.38, "Napa", "Kytin Design & Fabrication"], [4.34, "Napa", "Kytin Design & Fabrication"], [4.99, "Napa", "Kytin Design & Fabrication"]], "sides": [["x-shop-key", "Keyhole door"], ["x-shop-bench", "On the bench"], ["x-shop-look", "Keyhole door, inside"], ["x-shop-door", "Steel and glass door"]]},
+  {"id": "restaurants", "act": "Experience", "title": "Restaurants", "quiet": "Every inch counts", "dur": 5.5, "cues": [[0.35, 1.89, "Then I bounced around San Francisco"], [1.95, 3.17, "drawing restaurants,"], [3.32, 4.76, "where every inch counts."]], "shots": [[0, "San Francisco", "Consortium"], [3.2, "San Francisco", "Consortium"]], "sides": [["x-red-room", "The red room"], ["x-caf-front", "The bar, rendering"], ["x-caf-bar", "Dining side, rendering"]]},
+  {"id": "clever", "act": "Expertise", "title": "Clever Homes", "quiet": "Over a decade", "dur": 8.52, "cues": [[0.35, 1.94, "In 2014 I landed"], [2.01, 3.95, "at Clever Homes by Toby Long Design."], [4.49, 5.78, "And there's that module again."], [6.11, 7.78, "It just shows up on a truck now."]], "shots": [[0, "Module set, 2025", "Clever Homes"], [1.89, "Module set, 2025", "Clever Homes"], [4.37, "Module set, 2025", "Clever Homes"], [5.99, "Module set, 2025", "Clever Homes"]], "sides": [["x-fish-3", "In the air"], ["x-fish-1", "Open to the sky"], ["x-fish-2", "Roof going on"], ["x-fish-4", "Crane and roof"]]},
+  {"id": "truck", "act": "Expertise", "title": "Truck and crane", "quiet": "Set by crane", "dur": 9.43, "cues": [[0.35, 1.91, "The modules have to fit the truck"], [2.04, 2.4, "and the crane"], [2.45, 4.31, "before they ever fit the view."], [4.68, 5.98, "So we settle that early,"], [6.16, 7.05, "while moving a wall"], [7.05, 8.69, "is still just a line on paper."]], "shots": [[0, "Module set, 2025", "Clever Homes"], [1.4, "Module set, 2025", "Clever Homes"], [2.98, "Tahoe", "Clever Homes"], [4.56, "Tahoe", "Clever Homes"], [6.04, "Tahoe", "Clever Homes"], [7.26, "Tahoe", "Clever Homes"]], "sides": [["x-garg-aerial", "From above"], ["x-garg-deck", "Covered deck"], ["x-garg-dine", "Dining"], ["x-garg-kit", "Kitchen"], ["x-garg-entry", "Entry"]]},
+  {"id": "mountain", "act": "Expertise", "title": "Mountain sites", "quiet": "Built for snow", "dur": 7.89, "cues": [[0.35, 2.09, "Up here the mountain gets a vote."], [2.53, 4.35, "Snow load, fire hardening,"], [4.41, 5.56, "a short building season."], [6.0, 7.15, "I design like it does."]], "shots": [[0, "Tahoe", "Clever Homes"], [2.41, "Tahoe", "Clever Homes"], [4.29, "Tahoe", "Clever Homes"], [5.88, "Tahoe", "Clever Homes"]], "sides": [["x-651-bridge", "Bridge"], ["x-652-hearth", "Hearth"], ["x-652-01", "Pool terrace"], ["x-650-bed", "Bedroom"]]},
+  {"id": "hills", "act": "Expertise", "title": "Hillside", "quiet": "Steep is fine", "dur": 4.96, "cues": [[0.35, 2.06, "Not every lot is in the trees."], [2.41, 3.34, "This one climbs a hill"], [3.34, 4.22, "back in Oakland."]], "shots": [[0, "Oakland hills", "Clever Homes"], [2.29, "Oakland hills", "Clever Homes"], [3.22, "Oakland hills", "Clever Homes"]], "sides": [["x-bus-court", "Courtyard"], ["x-bus-live", "Living room"], ["x-bus-03", "Stair"]]},
+  {"id": "approach", "act": "Approach", "title": "How I work", "quiet": "Sketch to keys", "dur": 10.4, "cues": [[0.35, 1.85, "How I work is pretty simple."], [2.27, 3.52, "We walk the land first."], [3.78, 5.02, "We talk money early."], [5.41, 7.04, "And you work with me the whole way,"], [7.32, 7.91, "from the first sketch"], [7.96, 9.66, "to the day you get the keys."]], "shots": [[0, "Tahoe", "Clever Homes"], [2.15, "Tahoe", "Clever Homes"], [3.66, "Oakland hills", "Clever Homes"], [7.2, "Tahoe", "Clever Homes"], [7.84, "Tahoe", "Clever Homes"]], "sides": []},
+  {"id": "contact", "act": "Contact", "title": "Contact", "quiet": "Let’s land yours", "dur": 8.75, "cues": [[0.35, 1.08, "So that's me."], [1.46, 3.37, "If you've got a piece of land and an idea,"], [3.54, 4.96, "I'd love to hear about both."], [5.47, 7.05, "My number and email are right here."], [7.47, 8.01, "Talk soon!"]], "shots": [[0, "Tahoe", "Clever Homes"], [5.35, "Tahoe", "Clever Homes"]], "sides": []}
+];
+/* what the opening turns through before it hands over */
+const OPENING = [['dark'], ['mountain', 'y', 1], ['oakland', 'x', 1], ['x-shop-key', 'y', 1], ['restaurants', 'x', 1], ['contact', 'y', -1], ['dark', 'x', -1]];
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), voice = $('voice'), cube = $('cube'), world = $('world');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BRUSH = '<svg class="brush" viewBox="0 0 334 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 3.2C33 .8 100 2.6 167 2.9S301 3 334 3.4C301 4 234 4.4 167 4.8S33 7 2 6C.4 5.4 0 3.8 1 3.2Z" fill="currentColor"/></svg>';
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  play: icon('<path d="M7 4.5v15L19.5 12z" fill="currentColor"/>'),
+  pause: icon('<path d="M6.5 5h3.4v14H6.5zM14.1 5h3.4v14h-3.4z" fill="currentColor"/>'),
+  again: icon('<path d="M5 12a7 7 0 1 0 2.4-5.3M7.6 2.8v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.6"/>'),
+  loud: icon('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15 9a4.2 4.2 0 0 1 0 6M17.4 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.5"/>'),
+  hush: icon('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/>')
+};
+$('mark').innerHTML = BRUSH;
+
+/* The site opens quietly: pictures and a couple of words per chapter (quiet, in STORY).
+   The narrative only plays once someone asks to hear it. */
+let quiet = true;
+const PACE = 1.3;              // how much faster than the narrative the quiet version moves
+
+let ch = 0, side = 0;          // where you are: chapter up and down, image left and right
+let started = false, playing = false, ended = false, spoken = false, phrase = -1;
+let timer = null;              // stands in for the voice if a file will not play
+let touched = 0;               // when the visitor last did something
+let W = 0, H = 0;              // the picture inside the frame
+
+/* ---------- pictures ---------- */
+const id = (c, s) => s ? STORY[c].sides[s - 1][0] : STORY[c].id;
+const count = c => STORY[c].sides.length + 1;
+const wrap = (n, m) => (n % m + m) % m;
+const faces = new Map(), stills = new Map();
+let shown = 'dark';
+
+function still(name) {
+  if (!stills.has(name)) { const i = new Image(); i.src = `poster/${name}.jpg`; i.decode?.().catch(() => {}); stills.set(name, i); }
+  return stills.get(name);
+}
+function face(name) {
+  let f = faces.get(name);
+  if (!f) {
+    f = document.createElement('div');
+    f.className = 'face';
+    f.style.backgroundImage = `url("poster/${name}.jpg")`;
+    const v = document.createElement('video');
+    v.muted = v.playsInline = v.loop = true;
+    v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+    v.preload = 'auto'; v.src = `clips/${name}.mp4`;
+    f.append(v);
+    $('deck').append(f);
+    faces.set(name, f);
+  }
+  return f;
+}
+const film = name => faces.get(name)?.firstChild;
+/* phones have few decoders, so only the faces next to you hold a video */
+function stock() {
+  const n = count(ch), keep = new Set([shown]);
+  if (started) {
+    [id(ch, 0), id(ch, side), id(ch, wrap(side + 1, n)), id(wrap(ch + 1, STORY.length), 0)].forEach(x => keep.add(x));
+    [id(ch, wrap(side - 1, n)), id(ch, wrap(side + 2, n)), id(wrap(ch - 1, STORY.length), 0)].forEach(still);
+  }
+  for (const [k, f] of faces) if (!keep.has(k)) {
+    const v = f.firstChild; v.pause(); v.removeAttribute('src'); v.load(); f.remove(); faces.delete(k);
+  }
+  keep.forEach(k => { face(k); still(k); });
+}
+function show(name) {
+  shown = name;
+  face(name);
+  for (const [k, f] of faces) f.classList.toggle('on', k === name);
+}
+const run = name => film(name)?.play().catch(() => {});
+
+/* ---------- tilt to look around ---------- */
+const sense = calm ? null : tiltSense(), lens = calm ? null : depthLens($('lens'));
+let ease = 0;                  // the tilt fades in after every turn, so faces land without a jump
+function look(dt) {
+  if (!sense || !lens) return;
+  sense.step(dt);
+  if (turn || !sense.alive) { ease = 0; $('lens').classList.remove('on'); }
+  else {
+    ease = Math.min(1, ease + dt / 700);
+    const k = ease * ease * (3 - 2 * ease);
+    $('lens').classList.toggle('on', lens.draw(film(shown), sense.x, sense.y, k));
+  }
+  stage.style.setProperty('--lx', sense.x.toFixed(3)); stage.style.setProperty('--ly', (-sense.y).toFixed(3));
+}
+let felt = false;
+/* called from the first tap or swipe, because phones only ask after a touch */
+function feel() {
+  if (felt || !sense || !lens) return;
+  felt = true;
+  const gate = [window.DeviceMotionEvent, window.DeviceOrientationEvent].find(x => x && typeof x.requestPermission === 'function');
+  if (!gate) { sense.start(); return; }
+  gate.requestPermission().then(x => { if (x === 'granted') sense.start(); }).catch(() => {});
+}
+
+/* ---------- the cube ---------- */
+/* A turn is three slabs, each with the face you leave and the face you reach.
+   The slab under your finger leads and the other two catch up. */
+let turn = null;
+const RES = Math.min(devicePixelRatio || 1, 1.5);
+
+/* sh is the height of the picture alone, without the depth strip under it */
+function paint(canvas, src, sw, sh, k, axis) {
+  if (!sw) return false;
+  const g = canvas.getContext('2d'), z = Math.max(W / sw, H / sh);
+  const x = (sw - W / z) / 2, y = (sh - H / z) / 2, part = (axis === 'y' ? H : W) / 3 / z;
+  try {
+    if (axis === 'y') g.drawImage(src, x, y + part * k, W / z, part, 0, 0, canvas.width, canvas.height);
+    else g.drawImage(src, x + part * k, y, part, H / z, 0, 0, canvas.width, canvas.height);
+  } catch { return false; }
+  return true;
+}
+function dress(set, name, axis, fresh) {
+  const v = film(name), i = still(name), leaning = !fresh && $('lens').classList.contains('on') ? $('lens') : null;
+  if (leaning) { set.forEach((c, k) => paint(c, leaning, leaning.width, leaning.height, k, axis)); return true; }
+  const live = !fresh && v && v.readyState > 1 && v.currentTime > .04;
+  set.forEach((c, k) => live ? paint(c, v, v.videoWidth, v.videoHeight * .8, k, axis) : paint(c, i, i.naturalWidth, i.naturalHeight, k, axis));
+  return live || i.naturalWidth > 0;
+}
+function build(from, to, axis, dir, lead) {
+  const D = axis === 'y' ? W : H, w = axis === 'y' ? W : W / 3, h = axis === 'y' ? H / 3 : H;
+  const spin = axis === 'y' ? 'rotateY' : 'rotateX', way = axis === 'y' ? dir : -dir;
+  const old = [], next = [], shades = [], slabs = [];
+  cube.style.perspective = `${Math.round(Math.max(W, H) * 2.2)}px`;
+  world.replaceChildren();
+  for (let k = 0; k < 3; k++) {
+    const s = document.createElement('div');
+    s.className = 'slab';
+    s.style.cssText = `width:${w}px;height:${h}px;` + (axis === 'y' ? `top:${h * k}px;left:0` : `left:${w * k}px;top:0`);
+    for (const [list, turnBy] of [[old, 0], [next, way * 90]]) {
+      const f = document.createElement('div'), c = document.createElement('canvas'), i = document.createElement('i');
+      f.className = 'side';
+      f.style.cssText = `width:${w + .6}px;height:${h + .6}px;transform:${spin}(${turnBy}deg) translateZ(${D / 2}px)`;
+      c.width = Math.round(w * RES); c.height = Math.round(h * RES);
+      f.append(c, i); s.append(f); list.push(c); shades.push(i);
+    }
+    for (const e of [0, 1]) {                       // the inside of the cube, seen when slabs part
+      const c = document.createElement('div');
+      c.className = 'cap';
+      c.style.cssText = axis === 'y'
+        ? `width:${W}px;height:${W}px;left:0;top:${(e ? h : 0) - W / 2}px;transform:rotateX(90deg)`
+        : `width:${H}px;height:${H}px;top:0;left:${(e ? w : 0) - H / 2}px;transform:rotateY(90deg)`;
+      s.append(c);
+    }
+    world.append(s); slabs.push(s);
+  }
+  turn = { from, to, axis, dir, way, spin, D, slabs, shades, next, q: [0, 0, 0], aim: 0, lead, landed: null, live: false, ramp: null, fresh: true };
+  dress(old, from, axis, false);
+  turn.ready = dress(next, to, axis, true);
+  pose();
+  cube.classList.add('on');
+}
+function pose() {
+  const { slabs, q, D, spin, way, shades } = turn;
+  const mean = (q[0] + q[1] + q[2]) / 3;
+  const back = Math.sin(Math.PI * Math.max(0, Math.min(1, mean)));
+  slabs.forEach((s, k) => {
+    s.style.transform = `translateZ(${(-D / 2 - back * D * .34).toFixed(2)}px) ${spin}(${(-way * 90 * q[k]).toFixed(3)}deg)`;
+    shades[k * 2].style.opacity = (q[k] * .6).toFixed(3);
+    shades[k * 2 + 1].style.opacity = ((1 - q[k]) * .6).toFixed(3);
+  });
+}
+function spinOn(dt) {
+  const t = turn;
+  if (t.ramp) {
+    const u = Math.min(1, (performance.now() - t.ramp.at) / t.ramp.ms);
+    t.aim = t.ramp.from + (t.ramp.to - t.ramp.from) * (u * u * (3 - 2 * u));
+    if (u === 1) t.ramp = null;
+  }
+  const f = dt / 16.7;
+  t.q = t.q.map((q, k) => {
+    const pull = [.42, .24, .17][Math.abs(k - t.lead)];
+    return q + (t.aim - q) * (1 - Math.pow(1 - pull, f));
+  });
+  if (!t.ready || t.live) t.ready = dress(t.next, t.to, t.axis, !t.live) || t.ready;
+  pose();
+  if (t.landed && !t.ramp && t.q.every(q => Math.abs(q - t.aim) < .004)) land();
+}
+function land() {
+  const t = turn;
+  turn = null;
+  t.landed(t.aim > .5);
+  cube.classList.remove('on');
+  world.replaceChildren();
+}
+/* finish whatever is turning right now, so a quick second swipe is never lost */
+function settle() {
+  if (!turn) return;
+  if (!turn.landed) turn.landed = () => {};
+  if (turn.ramp) turn.aim = turn.ramp.to;
+  turn.aim = Math.round(turn.aim);
+  land();
+}
+function roll(to, axis, dir, done, ms = 620) {
+  settle();
+  if (calm) { done(true); return; }
+  if (!turn) build(shown, to, axis, dir, dir > 0 ? 0 : 2);
+  turn.live = true;
+  turn.landed = done;
+  turn.ramp = { at: performance.now(), from: turn.aim, to: 1, ms };
+}
+
+/* ---------- moving through the story ---------- */
+function goal(axis, dir) {
+  return axis === 'x' ? [wrap(ch + dir, STORY.length), 0] : [ch, wrap(side + dir, count(ch))];
+}
+/* called the moment a turn is certain, the voice starts while the faces still move */
+function commit(c, s) {
+  const newChapter = c !== ch || !started;
+  ch = c; side = s;
+  if (newChapter) enter();
+  else { run(id(ch, side)); label(); if (spoken && side === 0) touched = 0; }
+}
+function arrive() {
+  show(id(ch, side));
+  stock();
+  if (playing || side) run(id(ch, side));
+}
+function move(axis, dir, ms) {
+  const [c, s] = goal(axis, dir);
+  if (c === ch && s === side) return;
+  settle();
+  const name = id(c, s);
+  face(name);
+  if (!calm) build(shown, name, axis, dir, dir > 0 ? 0 : 2);
+  commit(c, s);
+  if (calm) return arrive();
+  turn.live = true;
+  turn.landed = arrive;
+  turn.ramp = { at: performance.now(), from: 0, to: 1, ms: ms || 620 };
+}
+function jump(c) {
+  settle();
+  if (c === ch && side === 0) { enter(); arrive(); return; }
+  const dir = c >= ch ? 1 : -1, axis = c === ch ? 'y' : 'x';
+  face(id(c, 0));
+  roll(id(c, 0), axis, dir, arrive);
+  commit(c, 0);
+  if (calm) arrive();
+}
+
+/* ---------- the voice is the clock ---------- */
+const span = () => quiet ? STORY[ch].dur / PACE : timer ? STORY[ch].dur : (isFinite(voice.duration) && voice.duration) || STORY[ch].dur;
+function clock() {
+  if (!timer) return voice.currentTime;
+  return Math.min(span(), timer.base + (playing ? (performance.now() - timer.from) / 1000 : 0));
+}
+function speak() {
+  if (timer) { timer.from = performance.now(); return; }
+  const at = ch;
+  voice.play().then(() => loud(true)).catch(async e => {
+    if (at !== ch || !playing || e.name === 'AbortError') return;
+    /* some viewers will not stream a sound file, so try it once more as a copy already in hand */
+    if (e.name !== 'NotAllowedError' && !voice.src.startsWith('blob:')) {
+      try {
+        const copy = URL.createObjectURL(await (await fetch(`voice/${STORY[at].id}.mp3`)).blob());
+        if (at !== ch || !playing) return;
+        voice.src = copy;
+        return speak();
+      } catch {}
+    }
+    timer = { base: voice.currentTime || 0, from: performance.now() };
+    loud(false);
+  });
+}
+/* the narrative, on or off. On starts the chapter you are in from its first word */
+function narrate(on) {
+  touched = performance.now();
+  if (on) {
+    quiet = false;
+    if (side) jump(ch);        // turn back to the first picture of this home
+    enter();
+  } else {
+    const at = clock() / span();
+    quiet = true; held = false; stage.classList.remove('held');
+    voice.pause(); $('hint').classList.remove('on');
+    timer = { base: at * span(), from: performance.now() };
+    phrase = -1; buttons();
+  }
+}
+/* never play on silently: if the sound is held back, say so, and let the next tap bring it in */
+let held = false;
+function loud(ok) {
+  held = !ok;
+  stage.classList.toggle('held', held);
+  if (held) { $('hint').textContent = 'Tap for sound.'; $('hint').classList.add('on'); clearTimeout(tell.off); }
+  else if ($('hint').textContent === 'Tap for sound.') $('hint').classList.remove('on');
+  buttons();
+}
+function wake() {
+  const at = clock();
+  timer = null;
+  try { voice.currentTime = at; } catch {}
+  playing = true;
+  speak();
+}
+function enter() {
+  ended = spoken = false; phrase = -1; timer = null;
+  for (const [k, f] of faces) if (k !== shown) f.firstChild.pause();
+  if (quiet) timer = { base: 0, from: performance.now() };
+  else voice.src = `voice/${STORY[ch].id}.mp3`;
+  face(id(ch, 0));
+  try { film(id(ch, 0)).currentTime = 0; } catch {}
+  $('caption').replaceChildren();
+  card(false);
+  label();
+  chapters();
+  start();
+}
+function start() {
+  playing = true;
+  if (!spoken) speak();
+  run(id(ch, 0));
+  if (side) run(id(ch, side));
+  buttons();
+}
+function pause() {
+  if (timer) timer.base = clock();
+  playing = false;
+  voice.pause();
+  faces.forEach(f => f.firstChild.pause());
+  buttons();
+}
+function toggle() {
+  if (held && !ended) return wake();
+  if (ended) return jump(0);
+  playing ? pause() : start();
+}
+function finish() {
+  spoken = true;
+  if (ch < STORY.length - 1) return;
+  ended = true;   // the last shot keeps moving behind the phone number
+  buttons();
+}
+
+/* ---------- what is written on the glass ---------- */
+const halo = haloLight($('halo'), $('grain'), { still: calm });
+const mast = masthead($('mast')), cvMast = masthead($('cvmast'));
+const acts = [];
+STORY.forEach((c, i) => {
+  if (acts.some(a => a.name === c.act)) return;
+  const b = document.createElement('button');
+  b.textContent = c.act;
+  b.addEventListener('click', () => { touched = performance.now(); jump(i); });
+  $('menu').append(b);
+  acts.push({ name: c.act, b });
+});
+/* the frame is drawn in screen numbers, the picture is cut in its own */
+function shift(c, n, b) {
+  const v = n.match(/-?[\d.]+/g)?.map(Number) || [], dx = b.l, dy = b.t;
+  if (c === 'H') v[0] -= dx;
+  else if (c === 'V') v[0] -= dy;
+  else if (c === 'A') { v[5] -= dx; v[6] -= dy; }
+  else v.forEach((x, i) => { v[i] = x - (i % 2 ? dy : dx); });
+  return v.join(' ');
+}
+let line = { ruleX: 0, ruleY: 0, right: 0 };
+function layout() {
+  const sw = stage.clientWidth, sh = stage.clientHeight, low = sh < 480, wide = innerWidth > sw + 80;
+  const safe = parseFloat(getComputedStyle($('safe')).paddingTop) || 0, foot = parseFloat(getComputedStyle($('safe')).paddingBottom) || 0;
+  const app = matchMedia('(display-mode: standalone)').matches;
+  const top = Math.max(safe + 4, app ? 40 : low ? 8 : 18), inset = low ? 18 : sw < 376 ? 16 : 22, base = Math.max(inset, foot + 6);
+  line = mast.layout({ w: sw, h: sh, top, size: low ? 58 : 78, inset, base });
+  const b = line.box, v = $('view').style;
+  W = b.r - b.l; H = b.b - b.t;
+  v.left = `${b.l}px`; v.top = `${b.t}px`; v.width = `${W}px`; v.height = `${H}px`;
+  $('deck').style.cssText = 'position:absolute;inset:0';
+  v.clipPath = v.webkitClipPath = `path("${line.shape.replace(/([A-Z])([^A-Z]*)/g, (_, c, n) => c + shift(c, n, b))}")`;
+  stage.style.setProperty('--column', `${inset + 18}px`);
+  stage.style.setProperty('--floor', `${base}px`);
+  const box = stage.getBoundingClientRect();
+  halo.fit({ w: innerWidth, h: innerHeight, frame: { l: box.left + b.l, t: box.top + b.t, r: box.left + b.r, b: box.top + b.b }, radius: 30, spread: wide ? 78 : 30 });
+  lens?.fit(W, H, Math.min(devicePixelRatio || 1, 2));
+  if (started) Object.assign($('menu').style, { left: `${line.ruleX - 2}px`, top: `${line.ruleY + 2}px`, width: `${line.right - line.ruleX}px` });
+  chapters();
+}
+function chapters() {
+  const a = acts.find(x => x.name === STORY[ch].act);
+  acts.forEach(x => x.b.setAttribute('aria-current', x === a));
+  if (!started) return;
+  const x = $('menu').offsetLeft + a.b.offsetLeft;
+  $('mark').style.transform = `translate(${Math.min(x, line.right - 30)}px,${line.ruleY - 3.5}px)`;
+}
+let told = '';
+function label() {
+  const c = STORY[ch], n = count(ch), t = film(id(ch, 0))?.currentTime || 0;
+  const s = c.shots.filter(x => x[0] <= t + .02).pop() || c.shots[0];
+  const say = side ? [c.sides[side - 1][1], `${side + 1} of ${n}`] : [s[1], s[2]];
+  if (told === say.join()) return;
+  told = say.join();
+  const [a, b] = $('where').children;
+  a.textContent = say[0]; b.textContent = say[1];
+  $('where').setAttribute('aria-label', n > 1 ? `${say.join(', ')}. Show the next image` : say.join(', '));
+}
+function card(on) {
+  $('reach').hidden = !on;
+  $('caption').hidden = on;
+  document.querySelector('.scrim').classList.toggle('deep', on);
+}
+function buttons() {
+  const p = $('play'), s = $('sound');
+  p.innerHTML = ended ? ICON.again : playing ? ICON.pause : ICON.play;
+  p.setAttribute('aria-label', ended ? 'Play again' : playing ? 'Pause' : 'Play');
+  s.innerHTML = quiet || held ? ICON.hush : ICON.loud;
+  s.setAttribute('aria-label', quiet || held ? 'Hear the story' : 'Turn the story off');
+  $('hear').hidden = !quiet || ch !== 0 || side > 0 || ended;
+}
+function say(words) {
+  const h = document.createElement('p');
+  h.className = 'words caps rise'; h.textContent = words;
+  $('caption').replaceChildren(h);
+}
+function draw() {
+  if (quiet) {
+    const t = clock() / span() * STORY[ch].dur, end = ch === STORY.length - 1 && (ended || t > 1.2);
+    if ($('reach').hidden === end) card(end);
+    if (phrase !== 'quiet') { phrase = 'quiet'; say(STORY[ch].quiet); }
+    label();
+    mast.progress(ended ? 1 : Math.min(1, t / STORY[ch].dur));
+    return;
+  }
+  const c = STORY[ch], t = spoken ? c.dur : clock() / span() * c.dur;
+  let k = -1;
+  c.cues.forEach((q, i) => { if (t >= q[0] - .08) k = i; });
+  if (ch === STORY.length - 1) { const on = ended || k >= 3; if ($('reach').hidden === on) card(on); }
+  if (k !== phrase) {
+    phrase = k;
+    const p = document.createElement('p');
+    if (k >= 0) c.cues[k][2].split(' ').forEach((w, i) => {
+      const b = document.createElement('b');
+      b.textContent = w; p.append(i ? ' ' : '', b);
+    });
+    $('caption').replaceChildren(p);
+  }
+  if (k >= 0) {
+    const q = c.cues[k], ws = [...$('caption').querySelectorAll('b')];
+    const len = ws.map(w => w.textContent.length + 1), all = len.reduce((a, b) => a + b, 0);
+    let at = 0;
+    ws.forEach((w, i) => { w.classList.toggle('said', t >= q[0] + (q[1] - q[0]) * at / all - .06); at += len[i]; });
+  }
+  label();
+  mast.progress(Math.min(1, t / c.dur));
+}
+
+/* ---------- learning to turn it ---------- */
+let taught = false;
+function tell(words, ms) {
+  if (held) return;
+  $('hint').textContent = words;
+  $('hint').classList.add('on');
+  clearTimeout(tell.off);
+  tell.off = setTimeout(() => $('hint').classList.remove('on'), ms);
+}
+function teach() {
+  taught = true;
+  tell(sense?.alive ? 'Swipe to turn, tilt to look around.' : 'Swipe left to look around, up for the next.', 6500);
+  if (calm || turn || drag || side) return;
+  face(id(ch, 1));
+  build(shown, id(ch, 1), 'y', 1, 1);
+  turn.landed = () => arrive();
+  turn.ramp = { at: performance.now(), from: 0, to: .2, ms: 420 };
+  const mine = turn;
+  setTimeout(() => { if (turn === mine && !drag) turn.ramp = { at: performance.now(), from: turn.aim, to: 0, ms: 420 }; }, 640);
+}
+
+/* ---------- the opening turns itself ---------- */
+let step = 0, nextTurn = 0;
+function openingTurn(now) {
+  if (calm || turn || drag || document.hidden || now < nextTurn) return;
+  if (step === 3) return begin();   // three turns, then the first house, still quiet
+  step++;
+  if (step >= OPENING.length) step = 1;
+  const [name, axis, dir] = OPENING[step];
+  face(name); run(name);
+  roll(name, axis, dir, () => { show(name); run(name); const after = OPENING[step % (OPENING.length - 1) + 1][0]; keepOnly(name, after); still(after); }, 800);
+  nextTurn = now + 1900;
+}
+function keepOnly(...names) {
+  for (const [k, f] of faces) if (!names.includes(k)) { const v = f.firstChild; v.pause(); v.removeAttribute('src'); v.load(); f.remove(); faces.delete(k); }
+  names.forEach(face);
+}
+function begin() {
+  if (started) return;
+  settle();
+  const wasDark = shown === 'dark';
+  started = true;
+  stage.classList.remove('opening');
+  $('hello').textContent = ''; $('menu').inert = $('foot').inert = false;
+  layout();
+  ch = side = 0;
+  if (wasDark || calm) { enter(); arrive(); }
+  else { roll(id(0, 0), 'x', 1, arrive); enter(); }
+}
+
+/* ---------- fingers, wheel, keys ---------- */
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest('button,a') || (e.pointerType === 'mouse' && e.button)) return;
+  if (drag) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), axis: null, last: [], far: 0 };
+  try { stage.setPointerCapture(e.pointerId); } catch {}
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.far = Math.max(drag.far, Math.hypot(dx, dy));
+  if (!started) return;
+  if (!drag.axis) {
+    if (drag.far < 9) return;
+    drag.axis = Math.abs(dx) > Math.abs(dy) ? 'y' : 'x';
+    settle();
+  }
+  const d = drag.axis === 'y' ? dx : dy, size = drag.axis === 'y' ? W : H * .62;
+  const dir = d < 0 ? 1 : -1;
+  drag.last.push([performance.now(), d]);
+  if (drag.last.length > 6) drag.last.shift();
+  drag.d = d;
+  if (calm) return;
+  const [c, s] = goal(drag.axis, dir);
+  if (c === ch && s === side) return;
+  if (!turn || turn.dir !== dir) {
+    if (turn) { cube.classList.remove('on'); turn = null; }
+    const box = $('view').getBoundingClientRect();
+    const lead = drag.axis === 'y' ? (drag.y - box.top) / H : (drag.x - box.left) / W;
+    face(id(c, s));
+    build(shown, id(c, s), drag.axis, dir, Math.max(0, Math.min(2, Math.floor(lead * 3))));
+  }
+  turn.aim = Math.min(1, Math.abs(d) / size);
+});
+function lift(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const g = drag;
+  drag = null;
+  touched = performance.now();
+  if (e.type === 'pointercancel') { if (turn && !turn.landed) { turn.aim = 0; turn.landed = arrive; } return; }
+  feel();
+  if (!started) return begin();
+  if (!g.axis) { if (performance.now() - g.at < 450) toggle(); return; }
+  const a = g.last[0], b = g.last[g.last.length - 1];
+  const speed = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0, dir = g.d < 0 ? 1 : -1;
+  const far = Math.abs(g.d) / (g.axis === 'y' ? W : H * .62);
+  const yes = (far > .28 && speed * -dir > -.15) || (speed * -dir > .3 && Math.abs(g.d) > 24);
+  $('hint').classList.remove('on');
+  if (calm) { if (yes) move(g.axis, dir); return; }
+  if (!turn) return;
+  if (yes) {
+    const [c, s] = goal(g.axis, dir);
+    turn.landed = arrive; turn.live = true;
+    turn.ramp = { at: performance.now(), from: turn.aim, to: 1, ms: 260 };
+    commit(c, s);
+  } else {
+    turn.landed = arrive;
+    turn.ramp = { at: performance.now(), from: turn.aim, to: 0, ms: 220 };
+  }
+}
+stage.addEventListener('pointerup', lift);
+stage.addEventListener('pointercancel', lift);
+
+let wheel = 0, wheelAt = 0;
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const now = performance.now(), side = Math.abs(e.deltaX) > Math.abs(e.deltaY), d = side ? e.deltaX : e.deltaY;
+  if (!started || now - wheelAt < 700) return;
+  wheel = Math.sign(d) === Math.sign(wheel) ? wheel + d : d;
+  if (Math.abs(wheel) < 30) return;
+  wheelAt = touched = now;
+  move(side ? 'y' : 'x', Math.sign(wheel));
+  wheel = 0;
+}, { passive: false });
+
+addEventListener('keydown', e => {
+  if ($('cv').open || e.metaKey || e.ctrlKey || e.altKey) return;
+  const way = { ArrowDown: ['x', 1], ArrowUp: ['x', -1], ArrowRight: ['y', 1], ArrowLeft: ['y', -1] }[e.key];
+  if (way) { e.preventDefault(); touched = performance.now(); started ? move(...way) : begin(); }
+  else if (e.key === ' ' && started && !e.target.closest('button,a')) { e.preventDefault(); toggle(); }
+  else if (e.key === 'm') $('sound').click();
+});
+$('play').addEventListener('click', toggle);
+$('sound').addEventListener('click', () => { if (held) return wake(); narrate(quiet); });
+$('hear').innerHTML = ICON.loud + '<span>Hear the story</span>';
+$('hear').addEventListener('click', () => narrate(true));
+$('where').addEventListener('click', () => { touched = performance.now(); move('y', 1); });
+
+/* ---------- the CV ---------- */
+let resume = false;
+function cvLine() {
+  const r = $('read'), most = r.scrollHeight - r.clientHeight;
+  cvMast.progress(most > 4 ? Math.max(.02, r.scrollTop / most) : 1);
+}
+function cvLayout() {
+  const d = $('cv'), top = Math.max(18, parseFloat(getComputedStyle($('safe')).paddingTop) + 4 || 18);
+  cvMast.color('#1B1A18');
+  const l = cvMast.layout({ w: d.clientWidth, h: d.clientHeight, top, inset: 14 });
+  $('read').style.top = `${Math.max(l.ruleY + 46, l.under + 10)}px`;
+  Object.assign($('shut').style, { top: `${l.ruleY + 2}px`, right: `${d.clientWidth - l.right}px` });
+  cvLine();
+}
+document.querySelectorAll('[data-cv]').forEach(b => b.addEventListener('click', () => {
+  resume = playing && !ended;
+  if (resume) pause();
+  $('cv').showModal(); $('read').scrollTop = 0; cvLayout(); $('shut').focus();
+}));
+$('read').addEventListener('scroll', cvLine, { passive: true });
+$('shut').addEventListener('click', () => $('cv').close());
+$('cv').addEventListener('close', () => { if (resume) start(); resume = false; touched = performance.now(); });
+
+let away = false;
+document.addEventListener('visibilitychange', () => {
+  if (!started) return;
+  if (document.hidden && playing) { away = !ended; pause(); }
+  else if (!document.hidden && away) { away = false; start(); }
+});
+addEventListener('resize', () => { settle(); layout(); if ($('cv').open) cvLayout(); });
+
+/* ---------- every frame ---------- */
+let before = performance.now();
+function tick(now) {
+  const dt = Math.min(60, now - before);
+  before = now;
+  look(dt);
+  halo.frame(now);
+  if (turn) spinOn(dt);
+  if (!started) openingTurn(now);
+  else if (playing) {
+    const v = film(id(ch, 0)), a = clock(), d = span();
+    if (v && v.duration && v.readyState > 1 && !spoken) {
+      const fit = Math.max(.6, Math.min(1.6, (v.duration - .2) / d));
+      if (Math.abs(v.playbackRate - fit) > .03) v.playbackRate = fit;
+      if (Math.abs(v.currentTime - a * fit) > .35 && a * fit < v.duration - .1) v.currentTime = a * fit;
+    }
+    if (!spoken && (timer ? a >= d : voice.ended)) finish();
+    if (!taught && ch === 0 && a > 3.2 && !turn && !drag) teach();
+    /* go on by itself, unless you are still looking around */
+    if (spoken && !ended && !turn && !drag && (!side || now - touched > 7000)) move('x', 1, 760);
+    else if (spoken && side && !ended && !$('hint').classList.contains('on')) tell('Swipe up for the next one.', 7000);
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+
+$('menu').inert = $('foot').inert = true;
+$('hello').textContent = STORY[0].quiet;
+show('dark');
+layout();
+buttons();
+if (!calm) { run('dark'); face(OPENING[1][0]); still(OPENING[1][0]); }
+nextTurn = performance.now() + 2600;
+document.fonts?.ready.then(layout);
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
