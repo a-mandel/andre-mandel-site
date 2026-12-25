@@ -18,7 +18,7 @@
 @font-face{font-family:"Tenor Sans";src:url("fonts/tenor.woff2") format("woff2");font-display:swap}
 
 /* Dark gray, bronze, white, light gray, and that's it (André, 12/24/26).
-   The picture sits inside the frame, brushed metal and a slow bronze light live outside it. */
+   The cube floats in front of brushed metal with a slow bronze light behind it. The frame is only the corner that holds the logo. */
 :root{
   --type:"Tenor Sans",Optima,"Gill Sans",sans-serif;
   --ink:#1b1a18;
@@ -47,8 +47,14 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .stage{position:relative;height:100%;width:100%;margin:0 auto;overflow:hidden;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none}
 @media (min-width:600px) and (min-height:561px){.stage{width:min(100%,56.25vh)}}
 
-/* the picture, cut to the shape of the frame */
-.view{position:absolute;background:#0d0c0c;overflow:hidden;container-type:size;filter:saturate(.68) sepia(.06)}   /* the pictures lean toward the same few tones */
+/* the cube: a solid thing with a margin around it. .view is where its front stands, .held is how it sits in your hand */
+.view{position:absolute;perspective-origin:66% 6%;filter:saturate(.72) sepia(.05)}
+.held,.body,.cube,.world,.block{position:absolute;inset:0;transform-style:preserve-3d}
+.shadow{position:absolute;left:4%;right:-6%;bottom:-30px;height:58px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,.45) 55%,transparent);filter:blur(7px)}
+.front{position:absolute;inset:0;background:#141210;overflow:hidden;container-type:size}
+.front::after,.side::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(243,226,200,.2),inset 0 1px 0 rgba(255,244,226,.34)}
+.shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,rgba(255,244,226,0) 30%,rgba(255,244,226,.13) 46%,rgba(255,244,226,0) 62%) no-repeat;background-size:260% 100%;background-position:var(--shine,50%) 0}
+.turning .body,.turning .face.on,.turning .lens.on{visibility:hidden}
 
 /* the face you are looking at */
 .face{position:absolute;inset:0;background:var(--room) center/cover no-repeat;visibility:hidden}
@@ -59,52 +65,57 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .lens{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none}
 .lens.on{visibility:visible}
 
-/* the cube, only on screen while it turns */
-.cube{position:absolute;inset:0;background:var(--room);perspective-origin:50% 50%;visibility:hidden}
-.cube.on{visibility:visible}
-.world,.block{position:absolute;inset:0;transform-style:preserve-3d}
-.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+/* the other sides. Two of them always show a little: the next picture on the right, the last project on top */
+.cube{visibility:hidden}
+.turning .cube{visibility:visible}
+.side{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#1b1815}
 .side canvas{display:block;width:100%;height:100%}
-.side i{position:absolute;inset:0;background:#000;opacity:0}
+.side i{position:absolute;inset:0;background:#0b0a09;opacity:0}
+.body .side i{opacity:.42;transition:opacity .45s}
+.body.dim .side i{opacity:1;transition:none}
 
-.scrim{position:absolute;inset:0;pointer-events:none;background:
-  linear-gradient(to bottom,rgba(8,8,8,.7),rgba(8,8,8,.46) 16%,rgba(8,8,8,0) 36%),
-  linear-gradient(to bottom,rgba(8,8,8,0) 44%,rgba(8,8,8,.62) 72%,rgba(8,8,8,.86))}
-.scrim::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,8,8,0) 34%,rgba(8,8,8,.78) 62%);opacity:0;transition:opacity .5s}
-.scrim.deep::after{opacity:1}
+/* the card on the last side, printed on the cube */
+.scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(8,8,8,.1),rgba(8,8,8,.86) 66%);opacity:0;transition:opacity .4s}
+.scrim.deep{opacity:1}
 
 /* masthead, hairline, chapters */
+.corner{position:absolute;top:0;right:0;width:200px;height:210px;pointer-events:none;background:radial-gradient(farthest-side at 100% 30%,rgba(10,9,8,.8),rgba(10,9,8,.5) 45%,rgba(10,9,8,0));transition:opacity 1.2s}
+.splash .corner{opacity:0}
+@media (min-width:600px) and (min-height:561px){.corner{display:none}}
 .mast{position:absolute;inset:0;pointer-events:none;overflow:visible}
 /* the logo is the way into the menu, with one word beside it, up on the metal above the picture */
 .menu,.logo{position:absolute;transition:opacity .4s}
 .menu{height:44px;min-width:56px;font-size:15px;font-style:italic;text-align:right}
-.list{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;background:rgba(13,12,12,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
+.list{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;background:rgba(13,12,12,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
 .list::-webkit-scrollbar{display:none}
-.list ul{list-style:none;padding:0 20px 22px;margin:0}
+.list ul{list-style:none;padding:0 26px 26px;margin:0}
 .list li+li{border-top:1px solid rgba(243,239,230,.13)}
 .list li.new{border-top-color:var(--bronze)}
 .list button{display:block;width:100%;height:min(48px,max(44px,6.6cqh));font-size:17px;font-style:italic}
 .list [aria-current=true]{color:var(--bronze)}
 .listing .list{visibility:visible;opacity:1}
-.listing .foot,.listing .finger{opacity:0;visibility:hidden}
+.listing .foot,.listing .finger,.listing .corner{opacity:0;visibility:hidden}
 
 /* the hand that shows how it turns, during the intro */
 .finger{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;border:1.5px solid var(--film);background:rgba(243,239,230,.22);opacity:0;pointer-events:none}
 
-/* the words */
-.foot{position:absolute;left:var(--column);right:var(--column);bottom:calc(var(--floor) + 6px);pointer-events:none;transition:opacity .3s}
-.hint{font-size:15px;line-height:21px;font-style:italic;margin-bottom:14px;opacity:0;transition:opacity .4s}
-.hint.on{opacity:1}
-/* a couple of words, or the narrative once it is asked for */
-.words{font-weight:400;font-size:min(7.4cqw,4.4cqh,32px);line-height:1.28;text-wrap:balance}
-.caption{font-size:var(--spoken);line-height:1.42;font-style:italic;min-height:calc(var(--spoken)*1.42*2);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
-.caption p{text-wrap:balance}
-.caption .words{font-style:normal}
+/* the words live under the cube, never on it */
+.foot{position:absolute;left:var(--from);right:var(--column);bottom:var(--floor);pointer-events:none;transition:opacity .3s}
+.caption{height:50px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
+.words{font-weight:400;font-size:min(5.6cqw,22px);line-height:1.3;white-space:nowrap}
+.caption p:not(.words){font-size:min(4.5cqw,19px);line-height:1.34;font-style:italic;text-wrap:balance}
 .caption b{font-weight:400;opacity:.5;transition:opacity .16s linear}
 .caption b.said{opacity:1}
+.hint{font-size:15px;line-height:24px;height:24px;font-style:italic;opacity:0;transition:opacity .4s;white-space:nowrap}
+.hint.on{opacity:.86}
+.run{height:1px;background:rgba(243,239,230,.2);margin-top:9px}
+.run i{display:block;height:1px;background:var(--bronze);transform:scaleX(0);transform-origin:0 50%}
 .rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-.bar{display:flex;align-items:center;margin:12px 0 0 -13px;height:48px}
+.bar{display:flex;align-items:center;margin:0 0 0 -13px;height:50px}
+.bar .link{display:inline-flex;white-space:nowrap;font-size:17px;min-height:44px;margin:0 0 4px 10px}
+.choice{display:flex;align-items:center;gap:28px;height:50px}
+.choice .link{font-size:18px;min-height:44px;white-space:nowrap}
 .bar button{pointer-events:auto;min-width:44px;height:48px;display:grid;place-items:center;font-size:15px}
 .bar svg{width:22px;height:22px;display:block}
 .bar #where{flex:1;min-width:0;display:block;place-items:normal;text-align:right;font-size:14px;line-height:19px;align-self:center}
@@ -114,14 +125,13 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .bar #where span+span{opacity:.84}
 
 /* last chapter */
-.reach{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.reach h2{font-weight:400;font-size:min(6.2cqw,26px);line-height:1.3;margin-bottom:10px;text-wrap:balance}
+.reach{position:absolute;left:20px;right:16px;bottom:22px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;transform:translateZ(1px);transition:opacity .2s}
+.turning .reach{opacity:0;pointer-events:none}
+.reach h2{font-weight:400;font-size:min(5.4cqw,22px);line-height:1.3;margin-bottom:6px;text-wrap:balance}
 /* anything to press: plain italic over a hairline of bronze */
 .link{display:inline-flex;vertical-align:bottom;align-items:center;gap:10px;min-height:46px;font-size:19px;font-style:italic;border-bottom:1px solid var(--bronze);pointer-events:auto}
 .link svg{width:20px;height:20px}
-.reach .link+.link{margin-top:2px}
-.choice{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:16px}
-.choice .link{pointer-events:auto}
+.reach .link{min-height:48px}
 
 /* the splash: black, and the logo dead center */
 body.splash{background:#000;cursor:pointer}
@@ -148,11 +158,9 @@ dialog[open]{animation:page .3s ease-out}
 .read .credit{font-size:15px;line-height:1.5;color:var(--ink-quiet);margin-top:30px}
 .shut{position:absolute;font-size:15px;font-style:italic;color:var(--say);height:44px;min-width:44px;text-align:right}
 
-@media (max-height:560px){.caption{min-height:0}:root{--spoken:min(6.5cqw,6cqh,24px)}.bar{margin-top:4px}.hint{margin-bottom:6px}.reach{flex-flow:row wrap;column-gap:22px}.reach h2{width:100%;font-size:20px;margin:0}}
-@container (max-height:640px){.list ul{display:grid;grid-template:repeat(7,auto)/1fr 1fr;grid-auto-flow:column;column-gap:24px}.list li:nth-child(8){border-top-color:transparent}.list button{font-size:15px;height:44px;white-space:nowrap}}
-@container (max-height:400px){.list ul{grid-template:repeat(5,auto)/1fr 1fr 1fr}.list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}.list li:nth-child(5n+1){border-top-color:transparent}}
-@media (max-height:560px){.choice{flex-direction:row;gap:26px;margin-top:8px}}
-@media (max-height:480px){.scrim::after{opacity:.7}}
+@media (max-height:480px){.reach h2{margin:0;font-size:18px}.reach{bottom:12px;gap:2px}}
+@container (max-height:716px){.list ul{display:grid;grid-template:repeat(7,auto)/1fr 1fr;grid-auto-flow:column;column-gap:24px}.list li:nth-child(8){border-top-color:transparent}.list button{font-size:15px;height:44px;white-space:nowrap}}
+@container (max-height:480px){.list ul{grid-template:repeat(5,auto)/1fr 1fr 1fr}.list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}.list li:nth-child(5n+1){border-top-color:transparent}}
 @media (prefers-reduced-motion:reduce){.rise{animation:none}dialog[open]{animation:none}.caption b,.foot,.menu,.logo,.list,.halo,.grain,.view,body{transition:none}}
 </style>
 </head>
@@ -161,35 +169,40 @@ dialog[open]{animation:page .3s ease-out}
 <canvas class="grain" id="grain" aria-hidden="true"></canvas>
 <main class="stage" id="stage">
   <div class="view" id="view">
-  <div id="deck"></div>
-  <canvas class="lens" id="lens" aria-hidden="true"></canvas>
-  <div class="cube" id="cube" aria-hidden="true"><div class="world" id="world"></div></div>
-  <div class="scrim"></div>
-  <i class="finger" id="finger" aria-hidden="true"></i>
-  <nav class="list" id="list" aria-label="Menu" inert><ul></ul></nav>
+    <div class="shadow" id="shadow"></div>
+    <div class="held" id="held">
+      <div class="body" id="body">
+        <div class="front" id="front"><div id="deck"></div><canvas class="lens" id="lens" aria-hidden="true"></canvas><div class="scrim"></div><div class="shine"></div></div>
+      </div>
+      <div class="cube" id="cube" aria-hidden="true"><div class="world" id="world"></div></div>
+      <div class="reach" id="reach" hidden>
+        <h2 class="caps">Let’s land yours</h2>
+        <a class="link" href="tel:+15104597686">510.459.7686</a>
+        <a class="link" href="mailto:andre.mandel@gmail.com">andre.mandel@gmail.com</a>
+        <button class="link" data-cv>Read the CV</button>
+      </div>
+    </div>
+    <i class="finger" id="finger" aria-hidden="true"></i>
   </div>
+  <div class="corner"></div>
+  <nav class="list" id="list" aria-label="Menu" inert><ul></ul></nav>
   <svg class="mast" id="mast"></svg>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="list">Menu</button>
   <button class="logo" id="logo" tabindex="-1" aria-label="Menu"></button>
 
   <section class="foot" id="foot">
-    <p class="hint" id="hint"></p>
     <div class="caption" id="caption"></div>
+    <p class="hint" id="hint"></p>
+    <div class="run"><i id="run"></i></div>
     <div class="choice" id="choice" hidden>
       <button class="link" id="watch">Keep watching</button>
       <button class="link" id="mine">Turn it yourself</button>
     </div>
-    <button class="link" id="hear" hidden></button>
-    <button class="link" id="read-cv" data-cv hidden>Read the CV</button>
-    <div class="reach" id="reach" hidden>
-      <h2 class="caps">Let’s land yours</h2>
-      <a class="link" href="tel:+15104597686">510.459.7686</a>
-      <a class="link" href="mailto:andre.mandel@gmail.com">andre.mandel@gmail.com</a>
-      <button class="link" data-cv>Read the CV</button>
-    </div>
-    <div class="bar">
+    <div class="bar" id="bar">
       <button id="play" aria-label="Pause"></button>
       <button id="sound" aria-label="Turn sound off"></button>
+      <button class="link" id="hear" hidden></button>
+      <button class="link" id="read-cv" data-cv hidden>Read the CV</button>
       <button id="bar-cv" data-cv>CV</button>
       <button id="skip" hidden>Skip</button>
       <button id="where"><span class="caps"></span><span></span></button>
@@ -315,7 +328,7 @@ let ch = 0, side = 0;          // where you are: chapter up and down, image left
 let started = false, playing = false, ended = false, spoken = false, phrase = -1;
 let timer = null;              // stands in for the voice if a file will not play
 let touched = 0;               // when the visitor last did something
-let W = 0, H = 0;              // the picture inside the frame
+let W = 0, H = 0, margin = 28;  // the front of the cube, and the room around it
 
 /* ---------- pictures ---------- */
 const id = (c, s) => s ? LIST[c].sides[s - 1][0] : LIST[c].id;
@@ -392,6 +405,7 @@ function feel() {
 /* A turn is two whole pictures on two sides of a cube, the one you leave and the one you reach. */
 let turn = null;
 const RES = Math.min(devicePixelRatio || 1, 1.5);
+const pivot = () => W / 2;    // it hangs in your hand from a point this far behind its front
 
 /* sh is the height of the picture alone, without the depth strip under it */
 function paint(canvas, src, sw, sh) {
@@ -407,33 +421,87 @@ function dress(canvas, name, fresh) {
   if (!fresh && v && v.readyState > 1 && v.currentTime > .04) return paint(canvas, v, v.videoWidth, v.videoHeight * .8);
   return paint(canvas, i, i.naturalWidth, i.naturalHeight);
 }
+function panel(w, h, transform, z = 1) {
+  const f = document.createElement('div'), c = document.createElement('canvas'), i = document.createElement('i');
+  f.className = 'side';
+  f.style.cssText = `width:${w}px;height:${h}px;left:${(W - w) / 2}px;top:${(H - h) / 2}px;transform:${transform}`;
+  c.width = Math.round(w * RES * z); c.height = Math.round(h * RES * z);
+  f.append(c, i);
+  return { f, c, i };
+}
+/* the sides you catch a glimpse of while it rests: next and last picture left and right, next and last stop above and below */
+let rest = null, bare = false;
+function wrapSides() {
+  rest = {
+    right: panel(W, H, `translateZ(${-W / 2}px) rotateY(90deg) translateZ(${W / 2}px)`, .6),
+    left: panel(W, H, `translateZ(${-W / 2}px) rotateY(-90deg) translateZ(${W / 2}px)`, .6),
+    top: panel(W, W, `translateZ(${-W / 2}px) rotateX(90deg) translateZ(${H / 2}px)`, .6),
+    bottom: panel(W, W, `translateZ(${-W / 2}px) rotateX(-90deg) translateZ(${H / 2}px)`, .6)
+  };
+  $('body').replaceChildren($('front'), ...Object.values(rest).map(x => x.f));
+  bare = true;
+}
+function dressSides() {
+  if (!started || !rest) return;
+  const n = count(ch), up = wrap(ch - 1, LIST.length), down = wrap(ch + 1, LIST.length);
+  const all = [['right', n > 1 && id(ch, wrap(side + 1, n))], ['left', n > 1 && id(ch, wrap(side - 1, n))], ['top', id(up, 0)], ['bottom', id(down, 0)]];
+  bare = false;
+  for (const [k, name] of all) {
+    const c = rest[k].c, g = c.getContext('2d');
+    if (!name) { g.clearRect(0, 0, c.width, c.height); continue; }
+    const i = still(name), sw = i.naturalWidth, sh = i.naturalHeight;
+    if (!sw) { bare = true; continue; }
+    if (k === 'right' || k === 'left') { paint(c, i, sw, sh); continue; }
+    const z = Math.max(W / sw, H / sh), x = (sw - W / z) / 2, y = (sh - H / z) / 2;     // only the edge that meets the front
+    g.drawImage(i, x, k === 'bottom' ? y : y + (H - W) / z, W / z, W / z, 0, 0, c.width, c.height);
+  }
+}
 function build(from, to, axis, dir) {
   const D = axis === 'y' ? W : H, spin = axis === 'y' ? 'rotateY' : 'rotateX', way = axis === 'y' ? dir : -dir;
-  const block = document.createElement('div'), sides = [], shades = [];
-  cube.style.perspective = `${Math.round(Math.max(W, H) * 2.2)}px`;
+  const block = document.createElement('div');
   block.className = 'block';
-  for (const angle of [0, way * 90]) {
-    const f = document.createElement('div'), c = document.createElement('canvas'), i = document.createElement('i');
-    f.className = 'side';
-    f.style.transform = `${spin}(${angle}deg) translateZ(${D / 2}px)`;
-    c.width = Math.round(W * RES); c.height = Math.round(H * RES);
-    f.append(c, i); block.append(f); sides.push(c); shades.push(i);
-  }
+  const [old, next] = [0, way * 90].map(a => panel(W, H, `${spin}(${a}deg) translateZ(${D / 2}px)`));
+  /* the two ends of the turn, dark like the inside of the material */
+  const ends = axis === 'y'
+    ? [panel(W, W, `rotateX(90deg) translateZ(${H / 2}px)`, .6), panel(W, W, `rotateX(-90deg) translateZ(${H / 2}px)`, .6)]
+    : [panel(H, H, `rotateY(90deg) translateZ(${W / 2}px)`, .4), panel(H, H, `rotateY(-90deg) translateZ(${W / 2}px)`, .4)];
+  if (rest && !whirling) [axis === 'y' ? 'top' : 'right', axis === 'y' ? 'bottom' : 'left'].forEach((k, e) => {
+    const c = ends[e].c, part = axis === 'y' ? c.width : c.width * W / H;
+    try { c.getContext('2d').drawImage(rest[k].c, axis === 'y' || !e ? 0 : c.width - part, 0, part, c.height); } catch {}
+  });
+  block.append(...[old, next, ...ends].map(x => x.f));
   world.replaceChildren(block);
-  turn = { from, to, axis, dir, way, spin, D, block, next: sides[1], shades, q: 0, aim: 0, landed: null, live: false, ramp: null, quick: '' };
-  dress(sides[0], from, false);
+  /* how far it steps back so that its corners stay inside the margin */
+  const eye = parseFloat($('view').style.perspective), room = Math.max(D * .1, eye * Math.SQRT2 * D / (D + 2 * margin) - eye - D / 2);
+  turn = { from, to, axis, dir, way, spin, D, block, room, next: next.c, shades: [old.i, next.i, ends[0].i, ends[1].i], q: 0, aim: 0, landed: null, live: false, ramp: null, quick: '' };
+  dress(old.c, from, false);
   turn.ready = dress(turn.next, to, true);
   pose();
-  cube.classList.add('on');
+  stage.classList.add('turning');
 }
 function pose() {
-  const { block, q, D, spin, way, shades, quick } = turn;
+  const { block, q, D, spin, way, shades, quick, room } = turn;
   const u = Math.max(0, Math.min(1, q));
-  /* a long spin steps back from the glass once, stays there while the sides go by, and comes home on the last one */
+  /* a long spin steps back once, stays there while the sides go by, and comes home on the last one */
   const back = quick === 'first' ? Math.sin(Math.PI / 2 * u) : quick === 'middle' ? 1 : quick === 'last' ? Math.cos(Math.PI / 2 * u) : Math.sin(Math.PI * u);
-  block.style.transform = `translateZ(${(-D / 2 - back * D * .34).toFixed(2)}px) ${spin}(${(-way * 90 * q).toFixed(3)}deg)`;
-  shades[0].style.opacity = (q * .6).toFixed(3);
-  shades[1].style.opacity = ((1 - q) * .6).toFixed(3);
+  block.style.transform = `translateZ(${(-D / 2 - back * room).toFixed(2)}px) ${spin}(${(-way * 90 * q).toFixed(3)}deg)`;
+  shades[0].style.opacity = (q * .42).toFixed(3);
+  shades[1].style.opacity = ((1 - q) * .42).toFixed(3);
+  shades[2].style.opacity = shades[3].style.opacity = quick ? 1 : Math.min(1, .42 + u * 3).toFixed(3);
+}
+/* how it sits in the hand: turned a little so that two more sides show, never quite still, and it follows the phone or the mouse */
+const lean = { x: -9, y: -8, mx: 0, my: 0 };
+function hold(now, dt) {
+  const t = calm ? 0 : now / 1000, s = sense?.alive ? sense : { x: 0, y: 0 };
+  let y = -9 + 3.4 * Math.sin(t / 2.1) + 1.4 * Math.sin(t / 1.27 + 1) + s.x * 11 + lean.mx * 9;
+  let x = -7.5 + 1.8 * Math.sin(t / 2.7 + 2) + s.y * 6 + lean.my * 5;
+  if (turn) { if (turn.axis === 'y') { x = -12; y *= .4; } else { y = -15; x *= .4; } }
+  const k = 1 - Math.pow(.94, dt / 16.7);
+  lean.y += (y - lean.y) * k; lean.x += (x - lean.x) * k;
+  const p = pivot();
+  $('held').style.transform = `translateZ(${(-p * 1.2).toFixed(1)}px) rotateX(${lean.x.toFixed(3)}deg) rotateY(${lean.y.toFixed(3)}deg) translateZ(${p}px)`;
+  $('shadow').style.transform = `translateX(${(-lean.y * 1.4).toFixed(1)}px)`;
+  stage.style.setProperty('--shine', `${(50 + (lean.y + 9) * 7).toFixed(1)}%`);
 }
 function spinOn(dt) {
   const t = turn;
@@ -452,7 +520,7 @@ function spinOn(dt) {
 function land() {
   const t = turn;
   turn = null;
-  cube.classList.remove('on');
+  stage.classList.remove('turning');
   world.replaceChildren();
   t.landed(t.aim > .5);     // a long spin starts its next turn in here
 }
@@ -490,6 +558,8 @@ function commit(c, s) {
 function arrive() {
   show(id(ch, side));
   stock();
+  $('body').classList.add('dim'); dressSides();      // the new sides come up out of the dark
+  requestAnimationFrame(() => requestAnimationFrame(() => $('body').classList.remove('dim')));
   if (playing || side) run(id(ch, side));
 }
 function move(axis, dir, ms) {
@@ -689,37 +759,36 @@ function listing(on) {
   $('list').scrollTop = 0;
 }
 [$('menu'), $('logo')].forEach(b => b.addEventListener('click', () => listing(!stage.classList.contains('listing'))));
-/* the frame is drawn in screen numbers, the picture is cut in its own */
-function shift(c, n, b) {
-  const v = n.match(/-?[\d.]+/g)?.map(Number) || [], dx = b.l, dy = b.t;
-  if (c === 'H') v[0] -= dx;
-  else if (c === 'V') v[0] -= dy;
-  else if (c === 'A') { v[5] -= dx; v[6] -= dy; }
-  else v.forEach((x, i) => { v[i] = x - (i % 2 ? dy : dx); });
-  return v.join(' ');
-}
 let line = { ruleX: 0, ruleY: 0, right: 0 };
 function layout() {
   const sw = stage.clientWidth, sh = stage.clientHeight, low = sh < 480, wide = innerWidth > sw + 80;
   const safe = parseFloat(getComputedStyle($('safe')).paddingTop) || 0, foot = parseFloat(getComputedStyle($('safe')).paddingBottom) || 0;
   const app = matchMedia('(display-mode: standalone)').matches;
-  const top = Math.max(safe + 4, app ? 40 : low ? 8 : 18), inset = low ? 18 : sw < 376 ? 16 : 22, base = Math.max(inset, foot + 6);
-  line = mast.layout({ w: sw, h: sh, top, size: low ? 58 : 78, inset, base });
-  const b = line.box, v = $('view').style;
-  W = b.r - b.l; H = b.b - b.t;
-  v.left = `${b.l}px`; v.top = `${b.t}px`; v.width = `${W}px`; v.height = `${H}px`;
+  const top = Math.max(safe + 4, app ? 40 : low ? 8 : 18), inset = low ? 18 : sw < 376 ? 16 : 22, base = Math.max(low ? 14 : 12, foot);
+  line = mast.layout({ w: sw, h: sh, top, size: low ? 58 : 78, inset, base, corner: 118 });
+  /* the cube takes what is left between the corner and the words, with a margin for its sides and its turns */
+  const words = 50 + 24 + 10 + 50, v = $('view').style;
+  margin = low ? 8 : 15;
+  let l, t;
+  if (low) { t = Math.max(26, safe + 12); H = sh - t - 34; W = Math.min(sw * .44, H * 1.25); l = Math.max(44, foot); }
+  else { t = Math.round(line.ruleY + 20); H = sh - base - words - 26 - t; W = Math.min(sw - 84, H * .74); H = Math.min(H, W * 1.96); l = (sw - W) / 2 - 2; }
+  W = Math.round(W); H = Math.round(H); l = Math.round(l);
+  v.left = `${l}px`; v.top = `${t}px`; v.width = `${W}px`; v.height = `${H}px`;
+  v.perspective = `${Math.round(Math.max(W, H) * 2.7)}px`;
   $('deck').style.cssText = 'position:absolute;inset:0';
-  v.clipPath = v.webkitClipPath = `path("${line.shape.replace(/([A-Z])([^A-Z]*)/g, (_, c, n) => c + shift(c, n, b))}")`;
-  stage.style.setProperty('--column', `${inset + 18}px`);
+  wrapSides(); dressSides();
+  stage.style.setProperty('--column', `${low ? 26 : inset + 4}px`);
+  stage.style.setProperty('--from', `${low ? l + W + 64 : inset + 4}px`);
   stage.style.setProperty('--floor', `${base}px`);
   const box = stage.getBoundingClientRect();
-  halo.fit({ w: innerWidth, h: innerHeight, frame: { l: box.left + b.l, t: box.top + b.t, r: box.left + b.r, b: box.top + b.b }, radius: 30, spread: wide ? 78 : 30 });
+  halo.fit({ w: innerWidth, h: innerHeight, frame: { l: box.left + l, t: box.top + t, r: box.left + l + W, b: box.top + t + H }, radius: 14, spread: wide ? 84 : 46 });
   lens?.fit(W, H, Math.min(devicePixelRatio || 1, 2));
   Object.assign($('menu').style, { right: `${sw - line.right}px`, top: `${line.ruleY - 46}px` });
-  const l = line.logo;
-  Object.assign($('logo').style, { left: `${l.l}px`, top: `${l.t}px`, width: `${l.w}px`, height: `${l.h}px` });
-  $('list').style.paddingTop = `${line.under - b.t + 12}px`;
+  const g = line.logo;
+  Object.assign($('logo').style, { left: `${g.l}px`, top: `${g.t}px`, width: `${g.w}px`, height: `${g.h}px` });
+  $('list').style.paddingTop = `${line.under + 14}px`;
 }
+const track = p => { $('run').style.transform = `scaleX(${p.toFixed(4)})`; };
 let told = '';
 function label() {
   const c = LIST[ch], n = count(ch), t = film(id(ch, 0))?.currentTime || 0;
@@ -733,7 +802,7 @@ function label() {
 }
 function card(on) {
   $('reach').hidden = !on;
-  $('caption').hidden = on;
+  $('caption').style.visibility = on ? 'hidden' : '';
   document.querySelector('.scrim').classList.toggle('deep', on);
 }
 function buttons() {
@@ -743,10 +812,11 @@ function buttons() {
   s.innerHTML = quiet || held ? ICON.hush : ICON.loud;
   s.setAttribute('aria-label', quiet || held ? 'Hear the story' : 'Turn the story off');
   const story = mode === 'story', intro = mode === 'intro';
-  s.hidden = !story;
   $('hear').hidden = !story || !quiet || ch !== 0 || side > 0 || ended;
-  $('skip').hidden = !intro; $('bar-cv').hidden = intro;
+  s.hidden = !story || !$('hear').hidden;
   $('read-cv').hidden = mode !== 'free' || LIST[ch].key !== 'cv';
+  $('skip').hidden = !intro; $('bar-cv').hidden = intro || !$('read-cv').hidden || !$('hear').hidden;
+  $('bar').hidden = mode === 'choice';
 }
 function say(words, still) {
   const h = document.createElement('p');
@@ -755,10 +825,10 @@ function say(words, still) {
 }
 let lit = 0;
 function draw() {
-  if (mode !== 'story') {        // the line around the frame is how far through the portfolio you are
+  if (mode !== 'story') {        // the line under the words is how far through the portfolio you are
     label();
     lit += ((ch + 1) / LIST.length - lit) * .1;
-    mast.progress(lit > .998 ? 1 : lit);
+    track(lit > .998 ? 1 : lit);
     return;
   }
   if (quiet) {
@@ -766,7 +836,7 @@ function draw() {
     if ($('reach').hidden === end) card(end);
     if (phrase !== 'quiet') { phrase = 'quiet'; say(LIST[ch].quiet); }
     label();
-    mast.progress(ended ? 1 : Math.min(1, t / LIST[ch].dur));
+    track(ended ? 1 : Math.min(1, t / LIST[ch].dur));
     return;
   }
   const c = LIST[ch], t = spoken ? c.dur : clock() / span() * c.dur;
@@ -789,7 +859,7 @@ function draw() {
     ws.forEach((w, i) => { w.classList.toggle('said', t >= q[0] + (q[1] - q[0]) * at / all - .06); at += len[i]; });
   }
   label();
-  mast.progress(Math.min(1, t / c.dur));
+  track(Math.min(1, t / c.dur));
 }
 
 /* ---------- learning to turn it ---------- */
@@ -897,7 +967,7 @@ stage.addEventListener('pointermove', e => {
   const [c, s] = goal(drag.axis, dir);
   if (c === ch && s === side) return;
   if (!turn || turn.dir !== dir) {
-    if (turn) { cube.classList.remove('on'); turn = null; }
+    if (turn) { stage.classList.remove('turning'); turn = null; }
     face(id(c, s));
     build(shown, id(c, s), drag.axis, dir);
   }
@@ -929,6 +999,10 @@ function lift(e) {
     turn.ramp = { at: performance.now(), from: turn.aim, to: 0, ms: 220 };
   }
 }
+addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  lean.mx = e.clientX / innerWidth * 2 - 1; lean.my = 1 - e.clientY / innerHeight * 2;
+});
 stage.addEventListener('pointerup', lift);
 stage.addEventListener('pointercancel', lift);
 
@@ -967,7 +1041,7 @@ $('where').addEventListener('click', () => { touched = performance.now(); mine()
 $('enter').addEventListener('click', begin);
 $('skip').addEventListener('click', choose);
 $('watch').addEventListener('click', watch);
-$('mine').addEventListener('click', () => { mine(); tell('Swipe sideways or up. The logo opens the menu.', 6000); });
+$('mine').addEventListener('click', () => { mine(); tell('Swipe it sideways, or swipe it up.', 6000); });
 
 /* ---------- the CV ---------- */
 let resume = false;
@@ -1009,6 +1083,8 @@ function tick(now) {
   halo.frame(now);
   if (turn) spinOn(dt);
   splash(now);
+  hold(now, dt);
+  if (bare && started) dressSides();
   if (mode === 'intro') intro(now);
   if (started && mode !== 'story' && !whirling) draw();
   else if (started && playing && mode === 'story') {

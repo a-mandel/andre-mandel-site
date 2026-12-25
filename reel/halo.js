@@ -1,8 +1,8 @@
-/* What lives outside the frame: dark brushed metal with a slow bronze light behind the picture.
-   The light travels clockwise around the frame in about forty seconds. It is uneven and never pulses, as in AudioBloom's edge,
+/* What the cube floats in front of: dark brushed metal with a slow bronze light behind it.
+   The light travels clockwise around the cube in about forty seconds. It is uneven and never pulses, as in AudioBloom's edge,
    but muted: dark gray, bronze, light gray and a little white.
    const h = haloLight(lightCanvas, grainCanvas);
-   h.fit({ w, h, frame: { l, t, r, b }, radius, spread });   window size, the frame inside it, how far the light reaches in pixels
+   h.fit({ w, h, frame: { l, t, r, b }, radius, spread });   window size, where the cube sits, how far the light reaches in pixels
    h.frame(milliseconds);                                    every frame */
 function haloLight(light, grain, { still = false } = {}) {
   const TAU = Math.PI * 2, N = 480, LAP = 40, DARK = .24, SMALL = 4;
@@ -23,8 +23,10 @@ function haloLight(light, grain, { still = false } = {}) {
       const px = (x + .5) * SMALL, py = (y + .5) * SMALL;
       const nx = Math.min(r - radius, Math.max(l + radius, px)), ny = Math.min(b - radius, Math.max(t + radius, py));
       const d = Math.max(0, Math.hypot(px - nx, py - ny) - radius);
-      const a = Math.exp(-Math.pow(d / spread, 1.15));
-      if (a < .012 || (d === 0 && px > l + 12 && px < r - 12 && py > t + 90 && py < b - 12)) continue;
+      /* behind the cube the light falls off toward the middle, so it still glows when the cube turns and steps back */
+      const deep = d ? 0 : Math.min(px - l, r - px, py - t, b - py);
+      const a = Math.exp(-Math.pow((d || deep * .8) / spread, 1.15));
+      if (a < .012) continue;
       /* where around the frame this spot belongs, measured by angle so corners fan smoothly */
       const cx = (l + r) / 2, cy = (t + b) / 2, ex = (px - cx) / fw, ey = (py - cy) / fh, m = Math.max(Math.abs(ex), Math.abs(ey)) * 2;
       const qx = ex / m + .5, qy = ey / m + .5;

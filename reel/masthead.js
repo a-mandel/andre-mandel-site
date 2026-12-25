@@ -3,6 +3,7 @@
    Needs Tenor Sans on the page.
    const m = masthead(svgElement);
    m.layout({ w, h, top });        call on load and on resize. top: safe area inset. size: height of the A, 78 px unless given.
+   corner: 120 in layout keeps only the piece of frame beside the logo, that many pixels long.
    m.progress(0.42);               0 to 1, lights the line.
    m.hold(0, spin, lean);          0 holds the logo large in the middle with no line, 1 is home in the corner. spin and lean in radians.
    m.color("#1B1A18");             ink on paper, or #F3EFE6 on film. */
@@ -16,6 +17,10 @@ function masthead(svg) {
   [[0, "#E9DCC8"], [.5, "#C79A66"], [1, "#9C7347"]].forEach(([o, c]) => add("stop", { offset: o, "stop-color": c }, grad));
   const frame = add("g", {}), logo = add("g", {});
   const line = { pathLength: 100, fill: "none" };
+  /* the corner piece: the frame is only drawn beside the logo, and fades out both ways */
+  const fades = [0, 1].map(i => { const gr = add("linearGradient", { id: id + i, gradientUnits: "userSpaceOnUse" }, svg.querySelector("defs"));
+    [[0, .95], [.35, .7], [1, 0]].forEach(([o, a]) => add("stop", { offset: o, "stop-color": i ? "#C79A66" : "#E9DCC8", "stop-opacity": a }, gr)); return gr; });
+  const arms = [0, 1].map(i => add("path", { fill: "none", stroke: `url(#${id + i})`, "stroke-width": 1.4 }, frame));
   const rest = add("path", { ...line, stroke: "currentColor", "stroke-opacity": .42, "stroke-width": 1 }, frame);
   const lit = add("path", { ...line, stroke: `url(#${id})`, "stroke-width": 1.8 }, frame);
   const head = add("path", { ...line, stroke: "currentColor", "stroke-width": 2 }, frame);
@@ -24,7 +29,7 @@ function masthead(svg) {
   const f = n => n.toFixed(1);
   let home = null, pose = [1, 0, 0];
   const api = {
-    layout({ w, h, top = 0, size = 78, inset = 22, base = inset, radius = 30 }) {
+    layout({ w, h, top = 0, size = 78, inset = 22, base = inset, radius = 30, corner = 0 }) {
       const k = size / (BOX.y1 - BOX.y0), wide = (BOX.x1 - BOX.x0) * k;
       const r = w - inset, b = h - base, R = radius, x = r - 9 - wide, y = top;
       const tx = x + (TIP[0] - BOX.x0) * k, ty = y + (TIP[1] - BOX.y0) * k;
@@ -34,6 +39,14 @@ function masthead(svg) {
       /* the same outline as a shape for the picture: the slant of the A cuts its top right corner */
       const at = (px, py) => `${f(x + (px - BOX.x0) * k)} ${f(y + (py - BOX.y0) * k)}`;
       const shape = `M${inset} ${f(by + R)}${arc(inset + R, by)}L${at(480, 672)}L${at(528, 760)}L${at(650, 884)}L${at(760, 970)}L${f(tx - 2)} ${f(ty)}Q${f(r)} ${f(ty + 5)} ${f(r)} ${f(ty + 24)}V${f(b - R)}${arc(r - R, b)}H${inset + R}${arc(inset, b - R)}Z`;
+      const reach = [[bx, by, bx - corner, by], [tx, ty, r, ty + corner * 1.25]];
+      arms.forEach((p, i) => p.style.display = corner ? "" : "none");
+      [rest, lit, head].forEach(p => p.style.visibility = corner ? "hidden" : "");
+      if (corner) {
+        arms[0].setAttribute("d", `M${f(bx + 3)} ${f(by)}H${f(bx - corner)}`);
+        arms[1].setAttribute("d", `M${f(tx - 2)} ${f(ty)}Q${f(r)} ${f(ty + 5)} ${f(r)} ${f(ty + 24)}V${f(ty + corner * 1.25)}`);
+        reach.forEach((v, i) => ["x1", "y1", "x2", "y2"].forEach((a, j) => fades[i].setAttribute(a, f(v[j] + (j === 3 && !i ? .1 : 0)))));
+      }
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("width", w); svg.setAttribute("height", h);
       [rest, lit, head].forEach(p => p.setAttribute("d", d));
       for (const [a, v] of [["x1", w], ["y1", h * .12], ["x2", 0], ["y2", h]]) grad.setAttribute(a, v);
