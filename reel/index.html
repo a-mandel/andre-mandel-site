@@ -31,6 +31,7 @@
   --spoken:min(6.4cqw,3.8cqh,28px);
   --column:42px;
   --floor:22px;
+  --ctrl:66px;
 }
 
 *{box-sizing:border-box;margin:0}
@@ -45,14 +46,12 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 
 .halo,.grain{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .stage{position:relative;height:100%;width:100%;margin:0 auto;overflow:hidden;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none}
-@media (min-width:600px) and (min-height:561px){.stage{width:min(100%,56.25vh);overflow:visible}}
 
-/* the cube: a solid thing with a margin around it. .view is where its front stands, .held is how it sits in your hand */
-.view{position:absolute;perspective-origin:50% 4%;filter:saturate(.72) sepia(.05)}
+/* the cube is as big as the screen: at rest you only see the picture on its front, edge to edge, and it is a cube again the moment it turns */
+.view{position:absolute;perspective-origin:50% 50%;filter:saturate(.72) sepia(.05)}
 .held,.body,.cube,.world,.block{position:absolute;inset:0;transform-style:preserve-3d}
-.shadow{position:absolute;left:-1%;right:-1%;bottom:-30px;height:58px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,.45) 55%,transparent);filter:blur(7px)}
 .front{position:absolute;inset:0;background:#141210;overflow:hidden;container-type:size}
-.front::after,.side::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(243,226,200,.2),inset 0 1px 0 rgba(255,244,226,.34)}
+.side::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(243,226,200,.2),inset 0 1px 0 rgba(255,244,226,.34)}
 .shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,rgba(255,244,226,0) 30%,rgba(255,244,226,.13) 46%,rgba(255,244,226,0) 62%) no-repeat;background-size:260% 100%;background-position:var(--shine,50%) 0}
 .turning .body,.turning .face.on,.turning .lens.on{visibility:hidden}
 
@@ -68,6 +67,7 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 
 /* the other sides. Two of them always show a little: the next picture on the right, the last project on top */
 .cube{visibility:hidden}
+.body .side{display:none}
 .turning .cube{visibility:visible}
 .side{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#1b1815}
 .side canvas{display:block;width:100%;height:100%}
@@ -76,13 +76,13 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .body.dim .side i{opacity:1;transition:none}
 
 /* the card on the last side, printed on the cube */
-.scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(8,8,8,.1),rgba(8,8,8,.86) 66%);opacity:0;transition:opacity .4s}
+.scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,rgba(8,8,8,.88),rgba(8,8,8,.6) 40%,rgba(8,8,8,.05) 85%);opacity:0;transition:opacity .4s}
 .scrim.deep{opacity:1}
 
 /* masthead, hairline, chapters */
 /* .grip has the same eye as .view, so the logo leans with the cube and stays on its corner */
 .grip,.mount{position:absolute;inset:0;pointer-events:none}
-.corner{position:absolute;pointer-events:none;background:radial-gradient(farthest-side at 100% 0,rgba(10,9,8,.86),rgba(10,9,8,.6) 45%,rgba(10,9,8,0));transition:opacity 1.2s}
+.corner{position:absolute;pointer-events:none;background:radial-gradient(farthest-side at 100% 0,rgba(10,9,8,.88),rgba(10,9,8,.62) 50%,rgba(10,9,8,.22) 78%,rgba(10,9,8,0));transition:opacity 1.2s}
 .splash .corner,.reading .corner{opacity:0}
 .splash .mast{animation:dawn 2.2s .25s ease-in-out both}
 @keyframes dawn{from{opacity:0}}
@@ -103,12 +103,13 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 /* the hand that shows how it turns, during the intro */
 .finger{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;border:1.5px solid var(--film);background:rgba(243,239,230,.22);opacity:0;pointer-events:none}
 
-/* the words live under the cube, never on it */
-.foot{position:absolute;left:var(--from);right:var(--column);bottom:var(--floor);pointer-events:none;transition:opacity .3s}
-/* on a short screen the cube comes down behind the words, which then get a soft shade of their own */
-.over .caption{text-shadow:0 0 14px #000,0 0 5px rgba(0,0,0,.8),0 1px 2px rgba(0,0,0,.7)}
-.over .front::before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:150px;pointer-events:none;background:linear-gradient(to top,rgba(8,7,6,.78),rgba(8,7,6,.45) 50%,rgba(8,7,6,0))}
-.over.reading .caption{visibility:hidden!important}
+/* the words live at the foot of the picture, over a soft shade that stays put while the cube turns */
+.foot{z-index:0;position:absolute;left:var(--from);right:var(--column);bottom:var(--floor);pointer-events:none;transition:opacity .3s}
+.foot::before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--from));right:calc(-1*var(--column));bottom:calc(-1*var(--floor));height:calc(100% + 120px);background:linear-gradient(to top,rgba(8,7,6,.82),rgba(8,7,6,.55) 45%,rgba(8,7,6,0));transition:opacity .4s}
+.caption{text-shadow:0 0 14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.6)}
+.reading .foot::before,.reading .corner{opacity:0;transition-duration:.2s}
+.reading .mast g:first-of-type path:nth-of-type(2){opacity:0}
+.reading .caption{visibility:hidden!important}
 .caption{height:50px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
 .words{font-weight:400;font-size:min(5.6cqw,22px);line-height:1.3;white-space:nowrap}
 .caption p:not(.words){font-size:min(4.5cqw,19px);line-height:1.34;font-style:italic;text-wrap:balance}
@@ -133,7 +134,7 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .bar #where span+span{opacity:.84}
 
 /* last chapter */
-.reach{position:absolute;left:20px;right:16px;bottom:22px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;transform:translateZ(1px);transition:opacity .2s}
+.reach{position:absolute;left:var(--from);right:var(--column);bottom:calc(var(--floor) + var(--ctrl) + 14px);display:flex;flex-direction:column;align-items:flex-start;gap:8px;transform:translateZ(1px);transition:opacity .2s}
 .turning .reach{opacity:0;pointer-events:none}
 .reach h2{font-weight:400;font-size:min(5.4cqw,22px);line-height:1.3;margin-bottom:6px;text-wrap:balance}
 /* anything to press: plain italic over a hairline of bronze */
@@ -141,26 +142,24 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .link svg{width:20px;height:20px}
 .reach .link{min-height:48px}
 
-/* a wide screen: a wide cube, and one line of words and buttons under it */
-.broad .stage{width:100%;overflow:visible}
+/* a wide screen: landscape pictures, and one line of words and buttons at the foot */
+.broad .foot{display:grid;grid-template:auto 54px 24px/minmax(0,1fr) auto;column-gap:40px}
+.broad .run{grid-area:1/1/2/3;margin:0 0 4px}
+.broad .caption{grid-area:2/1;height:54px;justify-content:center}
+.broad .words{font-size:24px}
+.broad .hint{grid-area:3/1}
+.broad .bar,.broad .choice{grid-area:2/2;margin:0;height:54px}
+.broad .bar #where{flex:none;margin-left:26px}
 .sheet{break-inside:avoid}
 @media (min-height:481px){
   .broad .list ul{display:grid;grid-template:repeat(5,auto)/1fr 1fr 1fr;grid-auto-flow:column;column-gap:44px;padding:0 var(--column) 26px var(--from)}
   .broad .list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}
   .broad .list li:nth-child(5n+1){border-top-color:transparent}
   .broad .list button{font-size:19px;height:56px}
-  .broad .foot{display:grid;grid-template:auto 54px 24px/minmax(0,1fr) auto;column-gap:40px}
-  .broad .run{grid-area:1/1/2/3;margin:0 0 4px}
-  .broad .caption{grid-area:2/1;height:54px;justify-content:center}
-  .broad .words{font-size:24px}
-  .broad .hint{grid-area:3/1}
-  .broad .bar,.broad .choice{grid-area:2/2;margin:0;height:54px}
-  .broad .bar #where{flex:none;margin-left:26px}
-  .broad .paper h2{left:34px;font-size:19px}
-  .broad .read{padding:26px 34px 34px}
+  .broad .paper h2{font-size:21px}
+  .broad .read{padding:34px max(var(--from),50cqw - 560px) 40px}
   .broad .sheets{columns:2;column-gap:56px}
   .broad .sheet:first-child h3{margin-top:0}
-  .broad .reach{left:34px;bottom:32px}
 }
 
 /* the splash: black, and the logo dead center */
@@ -171,11 +170,11 @@ body.splash{background:#000;cursor:pointer}
 .enter{position:absolute;left:50%;top:50%;width:200px;height:230px;margin:-115px 0 0 -100px;pointer-events:none}
 .stage .enter:not(:focus-visible){outline:none}
 
-/* the CV, a sheet of paper on its own side of the cube, under a dark band that leaves room for the logo */
+/* the CV, a sheet of paper on its own side of the cube, between two dark bands, one for the logo and one for the controls */
 .paper{position:absolute;inset:0;overflow:hidden;background:#171513;transform:translateZ(1px)}
 .turning .held>.paper{visibility:hidden}
-.paper h2{position:absolute;left:18px;top:0;height:52px;line-height:54px;font-weight:400;font-size:min(3.9cqw,17px);letter-spacing:.1em;white-space:nowrap}
-.read{position:absolute;left:0;right:0;top:52px;bottom:0;overflow:hidden;background:var(--paper);color:var(--ink);padding:0 20px 34px 18px}
+.paper h2{position:absolute;left:var(--from);bottom:calc(100% - var(--band) + 14px);font-weight:400;font-size:min(3.9cqw,17px);letter-spacing:.1em;white-space:nowrap}
+.read{position:absolute;left:0;right:0;top:var(--band);bottom:calc(var(--floor) + var(--ctrl));overflow:hidden;background:var(--paper);color:var(--ink);padding:0 var(--column) 34px var(--from)}
 .read,.read *{touch-action:none}
 .read:focus-visible{outline-offset:-4px}
 .read h3{font-weight:400;font-size:15px;line-height:19px;font-style:italic;color:var(--ink-quiet);margin:22px 0 5px}
@@ -185,8 +184,9 @@ body.splash{background:#000;cursor:pointer}
 .read small{display:block;font-size:16px;line-height:1.45;margin-top:3px;text-transform:none;letter-spacing:0;font-style:italic;color:var(--say)}
 .read .credit{font-size:15px;line-height:1.5;color:var(--ink-quiet);margin-top:30px}
 
-@media (max-height:480px){.broad .words{font-size:18px}}
-@media (max-height:480px){.reach h2{margin:0;font-size:18px}.reach{bottom:12px;gap:2px}}
+@media (min-height:481px){.broad{--ctrl:92px}}
+@media (max-height:480px){.broad .words{font-size:18px}.broad .foot{grid-template-rows:auto 50px}.broad .hint{grid-area:auto;position:absolute;left:0;bottom:calc(100% + 4px)}}
+@media (max-height:480px){.reach h2{margin:0;font-size:18px}.reach{gap:2px}}
 @container (max-height:716px){.list ul{display:grid;grid-template:repeat(7,auto)/1fr 1fr;grid-auto-flow:column;column-gap:24px}.list li:nth-child(8){border-top-color:transparent}.list button{font-size:15px;height:44px;white-space:nowrap}}
 @container (max-height:480px){.listing .mast g:first-of-type{opacity:0!important}.list ul{grid-template:repeat(5,auto)/1fr 1fr 1fr}.list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}.list li:nth-child(5n+1){border-top-color:transparent}}
 @media (prefers-reduced-motion:reduce){.rise{animation:none}.caption b,.foot,.menu,.logo,.list,.halo,.grain,.view,body{transition:none}}
@@ -197,7 +197,6 @@ body.splash{background:#000;cursor:pointer}
 <canvas class="grain" id="grain" aria-hidden="true"></canvas>
 <main class="stage" id="stage">
   <div class="view" id="view">
-    <div class="shadow" id="shadow"></div>
     <div class="held" id="held">
       <div class="body" id="body">
         <div class="front" id="front"><div id="deck"></div><canvas class="lens" id="lens" aria-hidden="true"></canvas><div class="scrim"></div><div class="shine"></div></div>
@@ -539,21 +538,19 @@ function pose() {
   shades[1].style.opacity = ((1 - q) * .42).toFixed(3);
   shades[2].style.opacity = shades[3].style.opacity = quick ? 1 : Math.min(1, .42 + u * 3).toFixed(3);
 }
-/* how it sits in the hand: square to you and tipped forward just enough that its top always shows.
-   It answers the phone or the mouse a little and is otherwise still. */
-let TIP = -7;                  // a wide cube is deep, so it is tipped less
+/* how it sits in the hand: square to you, filling the glass. */
+const TIP = 0;
 const lean = { x: TIP, y: 0, mx: 0, my: 0 };
 let docked = 0;     // 0 while the logo is alone in the middle, 1 once it sits on the cube
 function hold(now, dt) {
   const s = sense?.alive && !turn ? sense : { x: 0, y: 0 };
-  const y = turn ? 0 : s.x * 3 + lean.mx * 2.5, x = TIP + (turn ? 0 : s.y * 2 + lean.my * 1.5);
+  const y = 0, x = TIP;     // square to the glass, so the picture always reaches all four edges. The lens does the looking around
   const k = 1 - Math.pow(.94, dt / 16.7);
   lean.y += (y - lean.y) * k; lean.x += (x - lean.x) * k;
   const p = pivot();
-  const pose = k => `translateZ(${(-p * 1.08 * k).toFixed(1)}px) rotateX(${(lean.x * k).toFixed(3)}deg) rotateY(${(lean.y * k).toFixed(3)}deg) translateZ(${(p * k).toFixed(1)}px)`;
+  const pose = k => `translateZ(${(-p * k).toFixed(1)}px) rotateX(${(lean.x * k).toFixed(3)}deg) rotateY(${(lean.y * k).toFixed(3)}deg) translateZ(${(p * k).toFixed(1)}px)`;
   $('held').style.transform = pose(1);
   $('mount').style.transform = docked ? pose(docked) : 'none';
-  $('shadow').style.transform = `translateX(${(-lean.y * 1.4).toFixed(1)}px)`;
   stage.style.setProperty('--shine', `${(50 + lean.y * 9).toFixed(1)}%`);
 }
 function spinOn(dt) {
@@ -818,36 +815,22 @@ function layout() {
   const turned = broad;
   broad = innerWidth >= 600 && innerWidth / innerHeight >= 1.2;
   document.body.classList.toggle('broad', broad);
-  const sw = stage.clientWidth, sh = stage.clientHeight, low = sh < 480, wide = innerWidth > sw + 80;
+  const sw = stage.clientWidth, sh = stage.clientHeight, low = sh < 480;
   const safe = parseFloat(getComputedStyle($('safe')).paddingTop) || 0, foot = parseFloat(getComputedStyle($('safe')).paddingBottom) || 0;
   const app = matchMedia('(display-mode: standalone)').matches;
-  const top = Math.max(safe + 4, app ? 40 : low ? 8 : 18), inset = low ? 18 : sw < 376 ? 16 : 22, base = Math.max(low ? 14 : 12, foot);
-  /* the crossbar of the A is the top edge of the cube and its tail runs down the right edge, so the logo sits on the corner */
-  const size = low ? 58 : broad ? 88 : 78, t = Math.round(top + size * .609);
-  /* the words go under the cube when there is height for them, otherwise over its foot. The controls always stay under it */
-  const bar = 60, words = 74, v = $('view').style;
-  let l;
-  if (low) { H = sh - t - 34; W = Math.min(sw * .56, H * 1.6); l = Math.max(30, foot); stage.classList.remove('over'); }
-  else if (broad) {
-    stage.classList.remove('over');
-    H = Math.min(sh - base - 86 - 30 - t, (sw - 96) / 1.6); W = Math.min(H * 1.6, sw - 96); l = (sw - W) / 2;
-  }
-  else {
-    W = sw - 26;
-    const under = sh - base - bar - words - 14 - t, over = under < W * 1.55;
-    stage.classList.toggle('over', over);
-    H = Math.min(over ? under + words : under, W * 1.8);
-    W = Math.min(W, H * .78); l = (sw - W) / 2;
-  }
-  W = Math.round(W); H = Math.round(H); l = Math.round(l);
+  const top = Math.max(safe + 4, app ? 40 : low ? 12 : broad ? 26 : 18), base = Math.max(low ? 10 : broad ? 20 : 12, foot);
+  const inset = low ? 22 : broad ? 34 : sw < 376 ? 14 : 18, size = low ? 58 : broad ? 88 : 78, v = $('view').style;
+  /* full bleed: the front of the cube is the whole screen */
+  const l = 0, t = 0;
+  W = sw; H = sh;
   v.left = `${l}px`; v.top = `${t}px`; v.width = `${W}px`; v.height = `${H}px`;
   v.perspective = `${Math.round(Math.max(W, H) * (broad ? 3.8 : 2.7))}px`;
-  line = mast.layout({ w: sw, h: sh, top, size, inset: sw - l - W, base, corner: Math.min(W * .62, 230) });
-  Object.assign($('grip').style, { perspective: v.perspective, perspectiveOrigin: `${l + W * .5}px ${t + H * .04}px` });
+  line = mast.layout({ w: sw, h: sh, top, size, inset, base, corner: Math.min(W * .62, broad ? 320 : 230), open: true });
+  Object.assign($('grip').style, { perspective: v.perspective, perspectiveOrigin: '50% 50%' });
   $('mount').style.transformOrigin = `${l + W / 2}px ${t + H / 2}px`;
-  Object.assign($('corner').style, { left: `${l + W - 190}px`, top: `${t}px`, width: '190px', height: '170px' });
+  Object.assign($('corner').style, { left: 'auto', right: 0, top: 0, width: broad ? '520px' : '300px', height: broad ? '320px' : '250px' });
   $('deck').style.cssText = 'position:absolute;inset:0';
-  FILM = broad ? 1440 / 896 : 9 / 16; TIP = broad && !low ? -4.5 : -7;
+  FILM = broad ? 1440 / 896 : 9 / 16;
   stage.style.setProperty('--film', FILM);
   /* turning a tablet or stretching a window swaps the tall pictures for the wide ones */
   if (turned !== broad && shown) {
@@ -855,13 +838,14 @@ function layout() {
     show(shown); if (started) { stock(); if (playing) run(shown); }
   }
   wrapSides(); dressSides();
-  const desk = broad && !low;
-  stage.style.setProperty('--column', `${low ? 26 : desk ? l : inset + 4}px`);
-  stage.style.setProperty('--from', `${low ? l + W + 56 : desk ? l : inset + 4}px`);
+  const edge = low ? Math.max(30, foot) : broad ? 40 : inset + 4;
+  stage.style.setProperty('--column', `${edge}px`);
+  stage.style.setProperty('--from', `${edge}px`);
+  stage.style.setProperty('--band', `${Math.round(line.under + 14)}px`);
   stage.style.setProperty('--floor', `${base}px`);
   const box = stage.getBoundingClientRect();
-  halo.fit({ w: innerWidth, h: innerHeight, frame: { l: box.left + l, t: box.top + t, r: box.left + l + W, b: box.top + t + H }, radius: 14, spread: wide || broad ? 84 : 46 });
-  lens?.fit(W, H, Math.min(devicePixelRatio || 1, 2), FILM);
+  halo.fit({ w: innerWidth, h: innerHeight, frame: { l: box.left + l, t: box.top + t, r: box.left + l + W, b: box.top + t + H }, radius: 14, spread: broad ? 84 : 46 });
+  lens?.fit(W, H, Math.min(devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(4.6e6 / (W * H)))), FILM);
   Object.assign($('menu').style, { right: `${sw - line.right + 14}px`, top: `${Math.max(0, line.ruleY - 62)}px` });
   const g = line.logo;
   Object.assign($('logo').style, { left: `${g.l}px`, top: `${g.t}px`, width: `${g.w}px`, height: `${g.h}px` });
@@ -982,6 +966,8 @@ function splash(now) {
   }
 }
 function begin() {
+  /* the first picture of every stop comes in early, so a far pick from the menu never lands on black */
+  setTimeout(() => STOPS.forEach(s => still(s.id)), 1500);
   if (started) return;
   started = true; leaves = performance.now();
   document.body.classList.remove('splash');
@@ -1024,7 +1010,7 @@ function choose() {
 /* ---------- fingers, wheel, keys ---------- */
 let drag = null;
 /* how far a finger travels for one whole turn. On a wide cube it stays a hand's reach, not the full width */
-const reachOf = axis => axis === 'y' ? Math.min(W, 520) : H * .62;
+const reachOf = axis => axis === 'y' ? Math.min(W, 520) : Math.min(H * .62, 380);
 stage.addEventListener('pointerdown', e => {
   if (stage.classList.contains('listing')) { if (!e.target.closest('button')) listing(false); return; }
   if (e.target.closest('button,a') || (e.pointerType === 'mouse' && e.button)) return;

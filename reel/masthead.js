@@ -5,6 +5,7 @@
    m.layout({ w, h, top });        call on load and on resize. top: safe area inset. size: height of the A, 78 px unless given.
    corner: 120 in layout keeps only the piece of frame beside the logo, that many pixels long,
    with a dark metal cap that fills the corner to the right of the A, so the logo sits on the corner of whatever is behind it.
+   open: true leaves out the cap, for a logo that floats over a full bleed picture.
    m.progress(0.42);               0 to 1, lights the line.
    m.hold(0, spin, lean);          0 holds the logo large in the middle with no line, 1 is home in the corner. spin and lean in radians.
    m.color("#1B1A18");             ink on paper, or #F3EFE6 on film. */
@@ -32,7 +33,7 @@ function masthead(svg) {
   const f = n => n.toFixed(1);
   let home = null, pose = [1, 0, 0];
   const api = {
-    layout({ w, h, top = 0, size = 78, inset = 22, base = inset, radius = 30, corner = 0 }) {
+    layout({ w, h, top = 0, size = 78, inset = 22, base = inset, radius = 30, corner = 0, open = false }) {
       const k = size / (BOX.y1 - BOX.y0), wide = (BOX.x1 - BOX.x0) * k;
       const r = w - inset, b = h - base, R = radius, x = r - 9 - wide, y = top;
       const tx = x + (TIP[0] - BOX.x0) * k, ty = y + (TIP[1] - BOX.y0) * k;
@@ -44,6 +45,7 @@ function masthead(svg) {
       const shape = `M${inset} ${f(by + R)}${arc(inset + R, by)}L${at(480, 672)}L${at(528, 760)}L${at(650, 884)}L${at(760, 970)}L${f(tx - 2)} ${f(ty)}Q${f(r)} ${f(ty + 5)} ${f(r)} ${f(ty + 24)}V${f(b - R)}${arc(r - R, b)}H${inset + R}${arc(inset, b - R)}Z`;
       const reach = [[bx, by, bx - corner, by], [tx, ty, r, ty + corner * 1.25]];
       [...arms, cap, brim].forEach(p => p.style.display = corner ? "" : "none");
+      if (open) cap.style.display = brim.style.display = "none";
       [rest, lit, head].forEach(p => p.style.visibility = corner ? "hidden" : "");
       if (corner) {
         arms[0].setAttribute("d", `M${f(bx + 3)} ${f(by)}H${f(bx - corner)}`);
