@@ -92,10 +92,17 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .menu{height:44px;min-width:56px;font-size:15px;font-style:italic;text-align:right}
 .list{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;background:rgba(13,12,12,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
 .list::-webkit-scrollbar{display:none}
-.list ul{list-style:none;padding:0 26px 26px;margin:0}
-.list li+li{border-top:1px solid rgba(243,239,230,.13)}
-.list li.new{border-top-color:var(--bronze)}
-.list button{display:block;width:100%;height:min(48px,max(44px,6.6cqh));font-size:17px;font-style:italic}
+.list{display:flex;flex-direction:column;gap:14px;padding:0 18px max(18px,env(safe-area-inset-bottom))}
+.list ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.pics{flex:1 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(84px,1fr);max-height:calc((100cqw - 44px)/2/1.5*5 + 32px)}
+.words3{grid-template-columns:repeat(3,auto);justify-content:space-between}
+.list button{display:block;width:100%;min-height:48px;font-size:17px;font-style:italic;white-space:nowrap}
+.words3 button{padding:0 6px}
+.list .pic{position:relative;height:100%;border-radius:4px;background:#211e1b;overflow:hidden;container-type:size}
+.pic i{position:absolute;left:50%;top:50%;width:max(100cqw,150cqh);aspect-ratio:3/2;transform:translate(-50%,-50%);background-repeat:no-repeat}
+.ready .pic i{background-image:url(menu.jpg)}
+.odd li:first-child{grid-column:span 2}
+.list .pic[aria-current=true]{outline:2px solid var(--bronze);outline-offset:2px}
 .list [aria-current=true]{color:var(--bronze)}
 .listing .list{visibility:visible;opacity:1}
 .listing .foot,.listing .finger,.listing .corner{opacity:0;visibility:hidden}
@@ -108,7 +115,7 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .foot::before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--from));right:calc(-1*var(--column));bottom:calc(-1*var(--floor));height:calc(100% + 120px);background:linear-gradient(to top,rgba(8,7,6,.86),rgba(8,7,6,.66) 50%,rgba(8,7,6,.25) 78%,rgba(8,7,6,0));transition:opacity .4s}
 .caption{text-shadow:0 0 14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.6)}
 .reading .foot::before,.reading .corner{opacity:0;transition-duration:.2s}
-.reading .mast g:first-of-type path:nth-of-type(2){opacity:0}
+.reading .mast g:first-of-type path:nth-of-type(2),.listing .mast g:first-of-type path:nth-of-type(2){opacity:0}
 .reading .caption{visibility:hidden!important}
 .caption{height:50px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
 .words{font-weight:400;font-size:min(5.6cqw,22px);line-height:1.3;white-space:nowrap}
@@ -152,16 +159,18 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .broad .bar #where{flex:none;margin-left:26px}
 .sheet{break-inside:avoid}
 @media (min-height:481px){
-  .broad .list ul{display:grid;grid-template:repeat(5,auto)/1fr 1fr 1fr;grid-auto-flow:column;column-gap:44px;padding:0 var(--column) 26px var(--from)}
-  .broad .list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}
-  .broad .list li:nth-child(5n+1){border-top-color:transparent}
-  .broad .list button{font-size:19px;height:56px}
+  .broad .list{padding:0 var(--column) 26px var(--from)}
+  .broad .words3 button{font-size:19px}
+  .broad .list::before,.broad .list::after{content:'';flex:1 1 0}
+  .broad .list::after{flex-grow:1.6}
   .broad .paper h2{font-size:21px}
   .broad .read{padding:34px max(var(--from),50cqw - 560px) 40px}
   .broad .sheets{columns:2;column-gap:56px}
   .broad .sheet:first-child h3{margin-top:0}
 }
 
+.broad .pics{flex:100 1 auto;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(72px,1fr);max-height:calc((100cqw - 112px)/5/1.5*2 + 8px)}
+.broad .words3{justify-content:start;column-gap:44px}
 /* the splash: black, and the logo dead center */
 body.splash{background:#000;cursor:pointer}
 .halo,.grain,.view{transition:opacity 1.2s}
@@ -187,8 +196,7 @@ body.splash{background:#000;cursor:pointer}
 @media (min-height:481px){.broad{--ctrl:92px}}
 @media (max-height:480px){.broad .words{font-size:18px}.broad .foot{grid-template-rows:auto 50px}.broad .hint{grid-area:auto;position:absolute;left:0;bottom:calc(100% + 4px)}}
 @media (max-height:480px){.reach h2{margin:0;font-size:18px}.reach{gap:2px}}
-@container (max-height:716px){.list ul{display:grid;grid-template:repeat(7,auto)/1fr 1fr;grid-auto-flow:column;column-gap:24px}.list li:nth-child(8){border-top-color:transparent}.list button{font-size:15px;height:44px;white-space:nowrap}}
-@container (max-height:480px){.listing .mast g:first-of-type{opacity:0!important}.list ul{grid-template:repeat(5,auto)/1fr 1fr 1fr}.list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}.list li:nth-child(5n+1){border-top-color:transparent}}
+@container (max-height:480px){.listing .mast g:first-of-type{opacity:0!important}}
 @media (prefers-reduced-motion:reduce){.rise{animation:none}.caption b,.foot,.menu,.logo,.list,.halo,.grain,.view,body{transition:none}}
 </style>
 </head>
@@ -272,7 +280,7 @@ body.splash{background:#000;cursor:pointer}
     </div>
     <i class="finger" id="finger" aria-hidden="true"></i>
   </div>
-  <nav class="list" id="list" aria-label="Menu" inert><ul></ul></nav>
+  <nav class="list" id="list" aria-label="Menu" inert><ul class="pics"></ul><ul class="words3"></ul></nav>
   <div class="grip" id="grip"><div class="mount" id="mount"><div class="corner" id="corner"></div><svg class="mast" id="mast"></svg></div></div>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="list">Menu</button>
   <button class="logo" id="logo" tabindex="-1" aria-label="Menu"></button>
@@ -282,7 +290,7 @@ body.splash{background:#000;cursor:pointer}
     <p class="hint" id="hint"></p>
     <div class="run"><i id="run"></i></div>
     <div class="choice" id="choice" hidden>
-      <button class="link" id="watch">Keep watching</button>
+      <button class="link go" id="watch"></button>
       <button class="link" id="mine">Turn it yourself</button>
     </div>
     <div class="bar" id="bar">
@@ -311,41 +319,42 @@ body.splash{background:#000;cursor:pointer}
    To change the order, move a chapter.
    To swap in a new recording, replace the MP3. Captions and picture stretch to fit its length. */
 const STORY = [
-  {"id": "martis", "act": "Experience", "title": "Martis Camp", "quiet": "Safe landings", "dur": 6.03, "cues": [[0.35, 2.06, "Hi, I'm André Mandel."], [2.41, 3.45, "I design modern homes"], [3.45, 5.29, "for the mountains and the coast."]], "shots": [[0, "Tahoe", "Clever Homes"], [2.29, "Tahoe", "Clever Homes"], [2.86, "Tahoe", "Clever Homes"], [3.33, "Tahoe", "Clever Homes"], [4.1, "Tahoe", "Clever Homes"], [4.88, "Tahoe", "Clever Homes"]], "sides": [["x-650-02", "Great room"], ["x-650-atrium", "Atrium"], ["x-650-04", "Stair"], ["x-651-05", "Sunset"], ["x-651-great", "Great room"], ["x-651-07", "Fire terrace"], ["x-652-07", "Evening deck"]]},
-  {"id": "oakland", "act": "Experience", "title": "Where it started", "quiet": "Where it started", "dur": 13.65, "cues": [[0.35, 2.39, "So, I got started this way."], [2.87, 4.28, "I graduated in Ohio,"], [4.42, 5.3, "moved out west,"], [5.4, 7.73, "and landed my first project in California."], [8.31, 10.01, "A corrugated metal art studio,"], [10.18, 11.79, "all on a two foot module."], [12.33, 12.91, "Hold on to that."]], "shots": [[0, "Oakland, 2003", "Geoffrey Holton & Associates"], [2.75, "Oakland, 2003", "Geoffrey Holton & Associates"], [4.3, "Oakland, 2003", "Geoffrey Holton & Associates"], [5.28, "Oakland, 2003", "Geoffrey Holton & Associates"], [8.19, "Oakland, 2003", "Geoffrey Holton & Associates"], [10.06, "Oakland, 2003", "Geoffrey Holton & Associates"]], "sides": [["x-oak-6463", "Entry"], ["x-oak-6441", "Studio"], ["x-oak-plan", "Plan, 2003"], ["x-oak-6467", "Yellow gate"], ["x-oak-6464", "Side yard"]]},
-  {"id": "shop", "act": "Experience", "title": "Metal and glass", "quiet": "Made by hand", "dur": 7.19, "cues": [[0.35, 1.95, "Then a metal and glass shop"], [2.09, 2.75, "called Kytin."], [3.2, 4.07, "This keyhole door"], [4.07, 5.05, "went from our bench"], [5.11, 6.45, "to a winery in Napa."]], "shots": [[0, "Oakland", "Kytin Design & Fabrication"], [1.97, "Oakland", "Kytin Design & Fabrication"], [3.38, "Napa", "Kytin Design & Fabrication"], [4.34, "Napa", "Kytin Design & Fabrication"], [4.99, "Napa", "Kytin Design & Fabrication"]], "sides": [["x-shop-key", "Keyhole door"], ["x-shop-bench", "On the bench"], ["x-shop-look", "Keyhole door, inside"], ["x-shop-door", "Steel and glass door"]]},
-  {"id": "restaurants", "act": "Experience", "title": "Restaurants", "quiet": "Every inch counts", "dur": 5.5, "cues": [[0.35, 1.89, "Then I bounced around San Francisco"], [1.95, 3.17, "drawing restaurants,"], [3.32, 4.76, "where every inch counts."]], "shots": [[0, "San Francisco", "Consortium"], [3.2, "San Francisco", "Consortium"]], "sides": [["x-red-room", "The red room"], ["x-caf-front", "The bar, rendering"], ["x-caf-bar", "Dining side, rendering"]]},
-  {"id": "clever", "act": "Expertise", "title": "Clever Homes", "quiet": "Over a decade", "dur": 8.52, "cues": [[0.35, 1.94, "In 2014 I landed"], [2.01, 3.95, "at Clever Homes by Toby Long Design."], [4.49, 5.78, "And there's that module again."], [6.11, 7.78, "It just shows up on a truck now."]], "shots": [[0, "Module set, 2025", "Clever Homes"], [1.89, "Module set, 2025", "Clever Homes"], [4.37, "Module set, 2025", "Clever Homes"], [5.99, "Module set, 2025", "Clever Homes"]], "sides": [["x-fish-3", "In the air"], ["x-fish-1", "Open to the sky"], ["x-fish-2", "Roof going on"], ["x-fish-4", "Crane and roof"]]},
-  {"id": "truck", "act": "Expertise", "title": "Truck and crane", "quiet": "Set by crane", "dur": 9.43, "cues": [[0.35, 1.91, "The modules have to fit the truck"], [2.04, 2.4, "and the crane"], [2.45, 4.31, "before they ever fit the view."], [4.68, 5.98, "So we settle that early,"], [6.16, 7.05, "while moving a wall"], [7.05, 8.69, "is still just a line on paper."]], "shots": [[0, "Module set, 2025", "Clever Homes"], [1.4, "Module set, 2025", "Clever Homes"], [2.98, "Tahoe", "Clever Homes"], [4.56, "Tahoe", "Clever Homes"], [6.04, "Tahoe", "Clever Homes"], [7.26, "Tahoe", "Clever Homes"]], "sides": [["x-garg-aerial", "From above"], ["x-garg-deck", "Covered deck"], ["x-garg-dine", "Dining"], ["x-garg-kit", "Kitchen"], ["x-garg-entry", "Entry"]]},
-  {"id": "mountain", "act": "Expertise", "title": "Mountain sites", "quiet": "Built for snow", "dur": 7.89, "cues": [[0.35, 2.09, "Up here the mountain gets a vote."], [2.53, 4.35, "Snow load, fire hardening,"], [4.41, 5.56, "a short building season."], [6.0, 7.15, "I design like it does."]], "shots": [[0, "Tahoe", "Clever Homes"], [2.41, "Tahoe", "Clever Homes"], [4.29, "Tahoe", "Clever Homes"], [5.88, "Tahoe", "Clever Homes"]], "sides": [["x-651-bridge", "Bridge"], ["x-652-hearth", "Hearth"], ["x-652-01", "Pool terrace"], ["x-650-bed", "Bedroom"]]},
-  {"id": "hills", "act": "Expertise", "title": "Hillside", "quiet": "Steep is fine", "dur": 4.96, "cues": [[0.35, 2.06, "Not every lot is in the trees."], [2.41, 3.34, "This one climbs a hill"], [3.34, 4.22, "back in Oakland."]], "shots": [[0, "Oakland hills", "Clever Homes"], [2.29, "Oakland hills", "Clever Homes"], [3.22, "Oakland hills", "Clever Homes"]], "sides": [["x-bus-court", "Courtyard"], ["x-bus-live", "Living room"], ["x-bus-03", "Stair"]]},
-  {"id": "approach", "act": "Approach", "title": "How I work", "quiet": "Sketch to keys", "dur": 10.4, "cues": [[0.35, 1.85, "How I work is pretty simple."], [2.27, 3.52, "We walk the land first."], [3.78, 5.02, "We talk money early."], [5.41, 7.04, "And you work with me the whole way,"], [7.32, 7.91, "from the first sketch"], [7.96, 9.66, "to the day you get the keys."]], "shots": [[0, "Tahoe", "Clever Homes"], [2.15, "Tahoe", "Clever Homes"], [3.66, "Oakland hills", "Clever Homes"], [7.2, "Tahoe", "Clever Homes"], [7.84, "Tahoe", "Clever Homes"]], "sides": []},
-  {"id": "contact", "act": "Contact", "title": "Contact", "quiet": "Let’s land yours", "dur": 8.75, "cues": [[0.35, 1.08, "So that's me."], [1.46, 3.37, "If you've got a piece of land and an idea,"], [3.54, 4.96, "I'd love to hear about both."], [5.47, 7.05, "My number and email are right here."], [7.47, 8.01, "Talk soon!"]], "shots": [[0, "Tahoe", "Clever Homes"], [5.35, "Tahoe", "Clever Homes"]], "sides": []}
+  {"id": "martis", "act": "Experience", "quiet": "Safe landings", "dur": 6.03, "cues": [[0.35, 2.06, "Hi, I'm André Mandel."], [2.41, 3.45, "I design modern homes"], [3.45, 5.29, "for the mountains and the coast."]], "shots": [[0, "Tahoe", "Clever Homes"], [2.29, "Tahoe", "Clever Homes"], [2.86, "Tahoe", "Clever Homes"], [3.33, "Tahoe", "Clever Homes"], [4.1, "Tahoe", "Clever Homes"], [4.88, "Tahoe", "Clever Homes"]], "sides": [["x-650-02", ""], ["x-650-atrium", ""], ["x-650-04", ""], ["x-651-05", ""], ["x-651-great", ""], ["x-651-07", ""], ["x-652-07", ""]]},
+  {"id": "oakland", "act": "Experience", "quiet": "", "dur": 13.65, "cues": [[0.35, 2.39, "So, I got started this way."], [2.87, 4.28, "I graduated in Ohio,"], [4.42, 5.3, "moved out west,"], [5.4, 7.73, "and landed my first project in California."], [8.31, 10.01, "A corrugated metal art studio,"], [10.18, 11.79, "all on a two foot module."], [12.33, 12.91, "Hold on to that."]], "shots": [[0, "Oakland, 2003", "Geoffrey Holton & Associates"], [2.75, "Oakland, 2003", "Geoffrey Holton & Associates"], [4.3, "Oakland, 2003", "Geoffrey Holton & Associates"], [5.28, "Oakland, 2003", "Geoffrey Holton & Associates"], [8.19, "Oakland, 2003", "Geoffrey Holton & Associates"], [10.06, "Oakland, 2003", "Geoffrey Holton & Associates"]], "sides": [["x-oak-6463", ""], ["x-oak-6441", ""], ["x-oak-plan", ""], ["x-oak-6467", ""], ["x-oak-6464", ""]]},
+  {"id": "shop", "act": "Experience", "quiet": "", "dur": 7.19, "cues": [[0.35, 1.95, "Then a metal and glass shop"], [2.09, 2.75, "called Kytin."], [3.2, 4.07, "This keyhole door"], [4.07, 5.05, "went from our bench"], [5.11, 6.45, "to a winery in Napa."]], "shots": [[0, "Oakland", "Kytin Design & Fabrication"], [1.97, "Oakland", "Kytin Design & Fabrication"], [3.38, "Napa", "Kytin Design & Fabrication"], [4.34, "Napa", "Kytin Design & Fabrication"], [4.99, "Napa", "Kytin Design & Fabrication"]], "sides": [["x-shop-key", ""], ["x-shop-bench", ""], ["x-shop-look", ""], ["x-shop-door", ""]]},
+  {"id": "restaurants", "act": "Experience", "quiet": "", "dur": 5.5, "cues": [[0.35, 1.89, "Then I bounced around San Francisco"], [1.95, 3.17, "drawing restaurants,"], [3.32, 4.76, "where every inch counts."]], "shots": [[0, "San Francisco", "Consortium"], [3.2, "San Francisco", "Consortium"]], "sides": [["x-red-room", ""], ["x-caf-front", "Rendering"], ["x-caf-bar", "Rendering"]]},
+  {"id": "clever", "act": "Expertise", "quiet": "", "dur": 8.52, "cues": [[0.35, 1.94, "In 2014 I landed"], [2.01, 3.95, "at Clever Homes by Toby Long Design."], [4.49, 5.78, "And there's that module again."], [6.11, 7.78, "It just shows up on a truck now."]], "shots": [[0, "Module set, 2025", "Clever Homes"], [1.89, "Module set, 2025", "Clever Homes"], [4.37, "Module set, 2025", "Clever Homes"], [5.99, "Module set, 2025", "Clever Homes"]], "sides": [["x-fish-3", ""], ["x-fish-1", ""], ["x-fish-2", ""], ["x-fish-4", ""]]},
+  {"id": "truck", "act": "Expertise", "quiet": "", "dur": 9.43, "cues": [[0.35, 1.91, "The modules have to fit the truck"], [2.04, 2.4, "and the crane"], [2.45, 4.31, "before they ever fit the view."], [4.68, 5.98, "So we settle that early,"], [6.16, 7.05, "while moving a wall"], [7.05, 8.69, "is still just a line on paper."]], "shots": [[0, "Module set, 2025", "Clever Homes"], [1.4, "Module set, 2025", "Clever Homes"], [2.98, "Tahoe", "Clever Homes"], [4.56, "Tahoe", "Clever Homes"], [6.04, "Tahoe", "Clever Homes"], [7.26, "Tahoe", "Clever Homes"]], "sides": [["x-garg-aerial", ""], ["x-garg-deck", ""], ["x-garg-dine", ""], ["x-garg-kit", ""], ["x-garg-entry", ""]]},
+  {"id": "mountain", "act": "Expertise", "quiet": "", "dur": 7.89, "cues": [[0.35, 2.09, "Up here the mountain gets a vote."], [2.53, 4.35, "Snow load, fire hardening,"], [4.41, 5.56, "a short building season."], [6.0, 7.15, "I design like it does."]], "shots": [[0, "Tahoe", "Clever Homes"], [2.41, "Tahoe", "Clever Homes"], [4.29, "Tahoe", "Clever Homes"], [5.88, "Tahoe", "Clever Homes"]], "sides": [["x-651-bridge", ""], ["x-652-hearth", ""], ["x-652-01", ""], ["x-650-bed", ""]]},
+  {"id": "hills", "act": "Expertise", "quiet": "", "dur": 4.96, "cues": [[0.35, 2.06, "Not every lot is in the trees."], [2.41, 3.34, "This one climbs a hill"], [3.34, 4.22, "back in Oakland."]], "shots": [[0, "Oakland hills", "Clever Homes"], [2.29, "Oakland hills", "Clever Homes"], [3.22, "Oakland hills", "Clever Homes"]], "sides": [["x-bus-court", ""], ["x-bus-live", ""], ["x-bus-03", ""]]},
+  {"id": "approach", "act": "Approach", "quiet": "", "dur": 10.4, "cues": [[0.35, 1.85, "How I work is pretty simple."], [2.27, 3.52, "We walk the land first."], [3.78, 5.02, "We talk money early."], [5.41, 7.04, "And you work with me the whole way,"], [7.32, 7.91, "from the first sketch"], [7.96, 9.66, "to the day you get the keys."]], "shots": [[0, "Tahoe", "Clever Homes"], [2.15, "Tahoe", "Clever Homes"], [3.66, "Oakland hills", "Clever Homes"], [7.2, "Tahoe", "Clever Homes"], [7.84, "Tahoe", "Clever Homes"]], "sides": []},
+  {"id": "contact", "act": "Contact", "quiet": "Let’s land yours", "dur": 8.75, "cues": [[0.35, 1.08, "So that's me."], [1.46, 3.37, "If you've got a piece of land and an idea,"], [3.54, 4.96, "I'd love to hear about both."], [5.47, 7.05, "My number and email are right here."], [7.47, 8.01, "Talk soon!"]], "shots": [[0, "Tahoe", "Clever Homes"], [5.35, "Tahoe", "Clever Homes"]], "sides": []}
 ];
 /* THE PORTFOLIO. What you turn by hand: up and down goes from stop to stop, sideways through the pictures of one.
    The first seven are the projects. To add or reorder, change stops.py. */
 const STOPS = [
-  {"key": "forest", "id": "woods", "title": "Day to night", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-garg-aerial", "From above"], ["x-garg-deck", "Covered deck"], ["x-garg-dine", "Dining"], ["x-garg-kit", "Kitchen"], ["x-garg-entry", "Entry"]]},
-  {"key": "pines", "id": "x-650-01", "title": "House in the pines", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-650-atrium", "Atrium"], ["x-650-02", "Great room"], ["x-650-04", "Stair"], ["x-650-side", "Forest side"], ["x-650-bed", "Bedroom"]]},
-  {"key": "terrace", "id": "x-651-05", "title": "Fire terrace house", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-651-07", "Fire terrace"], ["x-651-great", "Great room"], ["x-651-bridge", "Bridge"]]},
-  {"key": "pool", "id": "x-652-11", "title": "Pool terrace house", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-652-07", "Evening deck"], ["x-652-hearth", "Hearth"], ["x-652-01", "Pool terrace"]]},
-  {"key": "crane", "id": "clever", "title": "Set by crane", "group": "projects", "shots": [[0, "Module set, 2025", "Clever Homes"]], "sides": [["x-fish-3", "In the air"], ["x-fish-1", "Open to the sky"], ["x-fish-2", "Roof going on"], ["x-fish-4", "Crane and roof"]]},
-  {"key": "hillside", "id": "x-bus-01", "title": "Hillside house", "group": "projects", "shots": [[0, "Oakland hills", "Clever Homes"]], "sides": [["x-bus-court", "Courtyard"], ["x-bus-live", "Living room"], ["x-bus-03", "Stair"]]},
-  {"key": "studio", "id": "x-oak-6468", "title": "Art studio", "group": "projects", "shots": [[0, "Oakland, 2003", "Geoffrey Holton & Associates"]], "sides": [["x-oak-6463", "Entry"], ["x-oak-6441", "Studio"], ["x-oak-plan", "Plan, 2003"], ["x-oak-6467", "Yellow gate"], ["x-oak-6464", "Side yard"]]},
-  {"key": "shop", "id": "x-shop-key", "title": "Metal and glass", "group": "before", "shots": [[0, "Napa", "Kytin Design & Fabrication"]], "sides": [["x-shop-bench", "On the bench"], ["x-shop-look", "Keyhole door, inside"], ["x-shop-door", "Steel and glass door"]]},
-  {"key": "restaurants", "id": "x-red-room", "title": "Restaurants", "group": "before", "shots": [[0, "San Francisco", "Helped a colleague"]], "sides": [["x-caf-front", "The bar, rendering"], ["x-caf-bar", "Dining side, rendering"]]},
-  {"key": "cv", "menu": "CV", "id": "cv", "title": "Over a decade", "group": "me", "shots": [[0, "Experience", "2002 to now"]], "sides": [["x-652-draw", "As drawn"]]},
-  {"key": "contact", "id": "contact", "title": "Contact", "group": "me", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": []}
+  {"key": "forest", "title": "", "id": "woods", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-garg-fly", ""], ["x-garg-aerial", ""], ["x-garg-deck", ""], ["x-garg-dine", ""], ["x-garg-kit", ""], ["x-garg-entry", ""]]},
+  {"key": "pines", "title": "", "id": "x-650-01", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-650-atrium", ""], ["x-650-02", ""], ["x-650-04", ""], ["x-650-side", ""], ["x-650-bed", ""]]},
+  {"key": "terrace", "title": "", "id": "x-651-05", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-651-07", ""], ["x-651-great", ""], ["x-651-bridge", ""]]},
+  {"key": "pool", "title": "", "id": "x-652-11", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-652-07", ""], ["x-652-hearth", ""], ["x-652-01", ""]]},
+  {"key": "crane", "title": "", "id": "clever", "group": "projects", "shots": [[0, "Module set, 2025", "Clever Homes"]], "sides": [["x-fish-3", ""], ["x-fish-1", ""], ["x-fish-2", ""], ["x-fish-4", ""]]},
+  {"key": "hillside", "title": "", "id": "x-bus-01", "group": "projects", "shots": [[0, "Oakland hills", "Clever Homes"]], "sides": [["x-bus-court", ""], ["x-bus-live", ""], ["x-bus-03", ""]]},
+  {"key": "studio", "title": "", "id": "x-oak-6468", "group": "projects", "shots": [[0, "Oakland, 2003", "Geoffrey Holton & Associates"]], "sides": [["x-oak-6463", ""], ["x-oak-6441", ""], ["x-oak-plan", ""], ["x-oak-6467", ""], ["x-oak-6464", ""]]},
+  {"key": "shop", "title": "", "id": "x-shop-key", "group": "before", "shots": [[0, "Napa", "Kytin Design & Fabrication"]], "sides": [["x-shop-bench", ""], ["x-shop-look", ""], ["x-shop-door", ""]]},
+  {"key": "restaurants", "title": "", "id": "x-red-room", "group": "before", "shots": [[0, "San Francisco", "Helped a colleague"]], "sides": [["x-caf-front", "Rendering"], ["x-caf-bar", "Rendering"]]},
+  {"key": "cv", "title": "Over a decade", "id": "cv", "group": "me", "shots": [[0, "Experience", "2002 to now"]], "sides": [["x-652-draw", "Experience"]]},
+  {"key": "contact", "title": "Contact", "id": "contact", "group": "me", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": []}
 ];
-/* the intro: which way it turns, what it says, how long it holds. Under thirty seconds in all */
+/* the intro: which way it turns, what it says, how long it holds. Thirty seconds in all, then the invitation */
+const INVITE = 'Tap play to continue this guided tour of my experience, or feel free to swipe and scroll yourself.';
 const INTRO = [
-  ['y', 1, 'Sideways, more of this home.', 2500],
-  ['y', 1, '', 1900],
-  ['x', 1, 'Up, the next project.', 2600],
-  ['y', 1, '', 1900],
-  ['x', 1, '', 1900],
-  ['x', 1, '', 2300],
-  ['x', 1, '', 2400]
+  ['y', 1, 'Sideways, more of this home.', 3100],
+  ['y', 1, '', 2500],
+  ['x', 1, 'Up, the next project.', 3200],
+  ['y', 1, '', 2500],
+  ['x', 1, '', 2500],
+  ['x', 1, '', 2900],
+  ['x', 1, '', 3000]
 ];
 
 const $ = id => document.getElementById(id);
@@ -746,7 +755,7 @@ function enter() {
   for (const [k, f] of faces) if (k !== shown) f.firstChild.pause();
   if (mode !== 'story') {
     face(id(ch, 0)); $('hint').classList.remove('on');
-    say(mode === 'choice' ? 'Your turn' : LIST[ch].title);
+    if (mode === 'choice') invite(); else say(LIST[ch].title);
     card(mode === 'free' ? LIST[ch].key : '');
     playing = true; run(id(ch, 0));
     label(); buttons();
@@ -790,14 +799,21 @@ function finish() {
 /* ---------- what is written on the glass ---------- */
 const halo = haloLight($('halo'), $('grain'), { still: calm });
 const mast = masthead($('mast'));
-/* the menu: every stop, and the way back into the story */
-const rows = [...STOPS.map((x, i) => [x.menu || x.title, x.group !== STOPS[i - 1]?.group && i > 0, () => visit(i)]), ['Keep watching', true, watch]].map(([name, fresh, go]) => {
+/* the menu: every home and early job is a picture, with no name on it. menu.jpg holds them all, one above the other */
+const PICS = STOPS.filter(x => !x.title).length;
+const rows = [...STOPS.map((x, i) => [x.title, () => visit(i), i, x]), ['Guided tour', watch]].map(([name, go, i, x]) => {
   const li = document.createElement('li'), b = document.createElement('button');
-  li.classList.toggle('new', fresh); b.textContent = name;
+  if (name) b.textContent = name === 'Over a decade' ? 'CV' : name;
+  else {
+    const s = document.createElement('i');
+    b.className = 'pic'; b.append(s); s.style.backgroundPosition = `50% ${i / (PICS - 1) * 100}%`; s.style.backgroundSize = `100% ${PICS * 100}%`;
+    b.setAttribute('aria-label', `${x.group === 'projects' ? 'Home' : 'Early work'}, ${x.shots[0][1]}, picture ${i + 1} of ${PICS}`);
+  }
   b.addEventListener('click', () => { touched = performance.now(); listing(false); go(); });
-  li.append(b); $('list').firstChild.append(li);
+  li.append(b); $('list').children[name ? 1 : 0].append(li);
   return b;
 });
+$('list').firstChild.classList.toggle('odd', PICS % 2 === 1);   // then the first one is twice as wide, so no gap is left
 function listing(on) {
   stage.classList.toggle('listing', on);
   $('list').inert = !on; $('foot').inert = on;
@@ -805,6 +821,7 @@ function listing(on) {
   $('menu').setAttribute('aria-expanded', on);
   if (!on) { if ($('list').contains(document.activeElement)) $('menu').focus({ preventScroll: true }); return; }
   STOPS.forEach(x => still(x.id));       // so nothing is blank when it spins past
+  $('list').classList.add('ready');      // the menu pictures load the first time it opens
   const here = mode === 'story' ? HOME[LIST[ch].id] : ch;
   rows.forEach((b, i) => b.setAttribute('aria-current', i === here));
   $('list').scrollTop = 0;
@@ -830,7 +847,7 @@ function layout() {
   $('mount').style.transformOrigin = `${l + W / 2}px ${t + H / 2}px`;
   Object.assign($('corner').style, { left: 'auto', right: 0, top: 0, width: broad ? '560px' : '100%', height: broad ? '330px' : '260px' });
   $('deck').style.cssText = 'position:absolute;inset:0';
-  FILM = broad ? 1440 / 896 : 9 / 16;
+  FILM = broad ? 1800 / 1120 : 9 / 16;
   stage.style.setProperty('--film', FILM);
   /* turning a tablet or stretching a window swaps the tall pictures for the wide ones */
   if (turned !== broad && shown) {
@@ -856,7 +873,7 @@ let told = '';
 function label() {
   const c = LIST[ch], n = count(ch), t = film(id(ch, 0))?.currentTime || 0;
   const s = c.shots.filter(x => x[0] <= t + .02).pop() || c.shots[0];
-  const say = side ? [c.sides[side - 1][1], `${side + 1} of ${n}`] : [s[1], s[2]];
+  const say = side ? [c.sides[side - 1][1] || c.shots[0][1], `${side + 1} of ${n}`] : [s[1], s[2]];   // where it is and who for, never a name
   if (told === say.join()) return;
   told = say.join();
   const [a, b] = $('where').children;
@@ -887,9 +904,16 @@ function buttons() {
   $('bar').hidden = mode === 'choice';
 }
 function say(words, still) {
+  if (!words) return $('caption').replaceChildren();      // projects carry no title
   const h = document.createElement('p');
   h.className = still ? 'words caps' : 'words caps rise'; h.textContent = words;
   $('caption').replaceChildren(h);
+}
+/* thirty seconds in, André's own line. The voice will say it, so the screen says it word for word */
+function invite() {
+  const p = document.createElement('p');
+  p.className = 'rise'; p.textContent = INVITE;
+  $('caption').replaceChildren(p);
 }
 let lit = 0;
 function draw() {
@@ -1004,7 +1028,7 @@ function choose() {
   settle(); setMode('choice');
   $('hint').classList.remove('on');
   if (ch || side) whirl(0);
-  else say('Your turn');
+  else invite();
 }
 
 /* ---------- fingers, wheel, keys ---------- */
@@ -1123,7 +1147,7 @@ stage.addEventListener('wheel', e => {
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (stage.classList.contains('listing')) {
-    const i = rows.indexOf(document.activeElement), by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    const i = rows.indexOf(document.activeElement), by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
     if (e.key === 'Escape') { listing(false); $('menu').focus(); }
     else if (by) { e.preventDefault(); rows[wrap(i < 0 && by < 0 ? -1 : i + by, rows.length)].focus(); }
     return;
@@ -1142,6 +1166,7 @@ $('hear').addEventListener('click', () => narrate(true));
 $('where').addEventListener('click', () => { touched = performance.now(); mine(); move('y', 1); });
 $('enter').addEventListener('click', begin);
 $('skip').addEventListener('click', choose);
+$('watch').innerHTML = ICON.play + '<span>Play</span>';
 $('watch').addEventListener('click', watch);
 $('mine').addEventListener('click', () => { mine(); tell('Swipe it sideways, or swipe it up.', 6000); });
 
