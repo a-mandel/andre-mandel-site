@@ -3,7 +3,8 @@
    Needs Tenor Sans on the page.
    const m = masthead(svgElement);
    m.layout({ w, h, top });        call on load and on resize. top: safe area inset. size: height of the A, 78 px unless given.
-   corner: 120 in layout keeps only the piece of frame beside the logo, that many pixels long.
+   corner: 120 in layout keeps only the piece of frame beside the logo, that many pixels long,
+   with a dark metal cap that fills the corner to the right of the A, so the logo sits on the corner of whatever is behind it.
    m.progress(0.42);               0 to 1, lights the line.
    m.hold(0, spin, lean);          0 holds the logo large in the middle with no line, 1 is home in the corner. spin and lean in radians.
    m.color("#1B1A18");             ink on paper, or #F3EFE6 on film. */
@@ -21,6 +22,8 @@ function masthead(svg) {
   const fades = [0, 1].map(i => { const gr = add("linearGradient", { id: id + i, gradientUnits: "userSpaceOnUse" }, svg.querySelector("defs"));
     [[0, .95], [.35, .7], [1, 0]].forEach(([o, a]) => add("stop", { offset: o, "stop-color": i ? "#C79A66" : "#E9DCC8", "stop-opacity": a }, gr)); return gr; });
   const arms = [0, 1].map(i => add("path", { fill: "none", stroke: `url(#${id + i})`, "stroke-width": 1.4 }, frame));
+  /* the metal cap on the corner of the cube: the long leg of the A is its cut edge */
+  const cap = add("path", { fill: "#1a1714" }, frame), brim = add("path", { fill: "none", stroke: "#E9DCC8", "stroke-opacity": .8, "stroke-width": 1.4 }, frame);
   const rest = add("path", { ...line, stroke: "currentColor", "stroke-opacity": .42, "stroke-width": 1 }, frame);
   const lit = add("path", { ...line, stroke: `url(#${id})`, "stroke-width": 1.8 }, frame);
   const head = add("path", { ...line, stroke: "currentColor", "stroke-width": 2 }, frame);
@@ -40,11 +43,13 @@ function masthead(svg) {
       const at = (px, py) => `${f(x + (px - BOX.x0) * k)} ${f(y + (py - BOX.y0) * k)}`;
       const shape = `M${inset} ${f(by + R)}${arc(inset + R, by)}L${at(480, 672)}L${at(528, 760)}L${at(650, 884)}L${at(760, 970)}L${f(tx - 2)} ${f(ty)}Q${f(r)} ${f(ty + 5)} ${f(r)} ${f(ty + 24)}V${f(b - R)}${arc(r - R, b)}H${inset + R}${arc(inset, b - R)}Z`;
       const reach = [[bx, by, bx - corner, by], [tx, ty, r, ty + corner * 1.25]];
-      arms.forEach((p, i) => p.style.display = corner ? "" : "none");
+      [...arms, cap, brim].forEach(p => p.style.display = corner ? "" : "none");
       [rest, lit, head].forEach(p => p.style.visibility = corner ? "hidden" : "");
       if (corner) {
         arms[0].setAttribute("d", `M${f(bx + 3)} ${f(by)}H${f(bx - corner)}`);
         arms[1].setAttribute("d", `M${f(tx - 2)} ${f(ty)}Q${f(r)} ${f(ty + 5)} ${f(r)} ${f(ty + 24)}V${f(ty + corner * 1.25)}`);
+        cap.setAttribute("d", `M${at(430, 672)}L${at(528, 770)}L${at(650, 890)}L${at(760, 975)}L${f(tx - 2)} ${f(ty)}Q${f(r)} ${f(ty + 5)} ${f(r)} ${f(ty + 24)}V${f(by)}Z`);
+        brim.setAttribute("d", `M${at(430, 672)}H${f(r)}V${f(ty + 24)}`);
         reach.forEach((v, i) => ["x1", "y1", "x2", "y2"].forEach((a, j) => fades[i].setAttribute(a, f(v[j] + (j === 3 && !i ? .1 : 0)))));
       }
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("width", w); svg.setAttribute("height", h);

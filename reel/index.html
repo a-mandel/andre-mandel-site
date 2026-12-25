@@ -79,9 +79,12 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .scrim.deep{opacity:1}
 
 /* masthead, hairline, chapters */
-.corner{position:absolute;top:0;right:0;width:200px;height:210px;pointer-events:none;background:radial-gradient(farthest-side at 100% 30%,rgba(10,9,8,.8),rgba(10,9,8,.5) 45%,rgba(10,9,8,0));transition:opacity 1.2s}
+/* .grip has the same eye as .view, so the logo leans with the cube and stays on its corner */
+.grip,.mount{position:absolute;inset:0;pointer-events:none}
+.corner{position:absolute;pointer-events:none;background:radial-gradient(farthest-side at 100% 0,rgba(10,9,8,.86),rgba(10,9,8,.6) 45%,rgba(10,9,8,0));transition:opacity 1.2s}
 .splash .corner{opacity:0}
-@media (min-width:600px) and (min-height:561px){.corner{display:none}}
+.splash .mast{animation:dawn 2.2s .25s ease-in-out both}
+@keyframes dawn{from{opacity:0}}
 .mast{position:absolute;inset:0;pointer-events:none;overflow:visible}
 /* the logo is the way into the menu, with one word beside it, up on the metal above the picture */
 .menu,.logo{position:absolute;transition:opacity .4s}
@@ -101,6 +104,9 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 
 /* the words live under the cube, never on it */
 .foot{position:absolute;left:var(--from);right:var(--column);bottom:var(--floor);pointer-events:none;transition:opacity .3s}
+/* on a short screen the cube comes down behind the words, which then get a soft shade of their own */
+.over .caption{text-shadow:0 0 14px #000,0 0 5px rgba(0,0,0,.8),0 1px 2px rgba(0,0,0,.7)}
+.over .front::before,.over .veil{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:150px;pointer-events:none;background:linear-gradient(to top,rgba(8,7,6,.78),rgba(8,7,6,.45) 50%,rgba(8,7,6,0))}
 .caption{height:50px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
 .words{font-weight:400;font-size:min(5.6cqw,22px);line-height:1.3;white-space:nowrap}
 .caption p:not(.words){font-size:min(4.5cqw,19px);line-height:1.34;font-style:italic;text-wrap:balance}
@@ -160,7 +166,7 @@ dialog[open]{animation:page .3s ease-out}
 
 @media (max-height:480px){.reach h2{margin:0;font-size:18px}.reach{bottom:12px;gap:2px}}
 @container (max-height:716px){.list ul{display:grid;grid-template:repeat(7,auto)/1fr 1fr;grid-auto-flow:column;column-gap:24px}.list li:nth-child(8){border-top-color:transparent}.list button{font-size:15px;height:44px;white-space:nowrap}}
-@container (max-height:480px){.list ul{grid-template:repeat(5,auto)/1fr 1fr 1fr}.list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}.list li:nth-child(5n+1){border-top-color:transparent}}
+@container (max-height:480px){.listing .mast g:first-of-type{opacity:0!important}.list ul{grid-template:repeat(5,auto)/1fr 1fr 1fr}.list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}.list li:nth-child(5n+1){border-top-color:transparent}}
 @media (prefers-reduced-motion:reduce){.rise{animation:none}dialog[open]{animation:none}.caption b,.foot,.menu,.logo,.list,.halo,.grain,.view,body{transition:none}}
 </style>
 </head>
@@ -184,9 +190,8 @@ dialog[open]{animation:page .3s ease-out}
     </div>
     <i class="finger" id="finger" aria-hidden="true"></i>
   </div>
-  <div class="corner"></div>
   <nav class="list" id="list" aria-label="Menu" inert><ul></ul></nav>
-  <svg class="mast" id="mast"></svg>
+  <div class="grip" id="grip"><div class="mount" id="mount"><div class="corner" id="corner"></div><svg class="mast" id="mast"></svg></div></div>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="list">Menu</button>
   <button class="logo" id="logo" tabindex="-1" aria-label="Menu"></button>
 
@@ -282,10 +287,10 @@ const STORY = [
 /* THE PORTFOLIO. What you turn by hand: up and down goes from stop to stop, sideways through the pictures of one.
    The first seven are the projects. To add or reorder, change stops.py. */
 const STOPS = [
+  {"key": "forest", "id": "woods", "title": "Day to night", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-garg-aerial", "From above"], ["x-garg-deck", "Covered deck"], ["x-garg-dine", "Dining"], ["x-garg-kit", "Kitchen"], ["x-garg-entry", "Entry"]]},
   {"key": "pines", "id": "x-650-01", "title": "House in the pines", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-650-atrium", "Atrium"], ["x-650-02", "Great room"], ["x-650-04", "Stair"], ["x-650-side", "Forest side"], ["x-650-bed", "Bedroom"]]},
   {"key": "terrace", "id": "x-651-05", "title": "Fire terrace house", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-651-07", "Fire terrace"], ["x-651-great", "Great room"], ["x-651-bridge", "Bridge"]]},
   {"key": "pool", "id": "x-652-11", "title": "Pool terrace house", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-652-07", "Evening deck"], ["x-652-hearth", "Hearth"], ["x-652-01", "Pool terrace"]]},
-  {"key": "forest", "id": "woods", "title": "Day to night", "group": "projects", "shots": [[0, "Tahoe", "Clever Homes"]], "sides": [["x-garg-aerial", "From above"], ["x-garg-deck", "Covered deck"], ["x-garg-dine", "Dining"], ["x-garg-kit", "Kitchen"], ["x-garg-entry", "Entry"]]},
   {"key": "crane", "id": "clever", "title": "Set by crane", "group": "projects", "shots": [[0, "Module set, 2025", "Clever Homes"]], "sides": [["x-fish-3", "In the air"], ["x-fish-1", "Open to the sky"], ["x-fish-2", "Roof going on"], ["x-fish-4", "Crane and roof"]]},
   {"key": "hillside", "id": "x-bus-01", "title": "Hillside house", "group": "projects", "shots": [[0, "Oakland hills", "Clever Homes"]], "sides": [["x-bus-court", "Courtyard"], ["x-bus-live", "Living room"], ["x-bus-03", "Stair"]]},
   {"key": "studio", "id": "x-oak-6468", "title": "Art studio", "group": "projects", "shots": [[0, "Oakland, 2003", "Geoffrey Holton & Associates"]], "sides": [["x-oak-6463", "Entry"], ["x-oak-6441", "Studio"], ["x-oak-plan", "Plan, 2003"], ["x-oak-6467", "Yellow gate"], ["x-oak-6464", "Side yard"]]},
@@ -490,18 +495,21 @@ function pose() {
   shades[2].style.opacity = shades[3].style.opacity = quick ? 1 : Math.min(1, .42 + u * 3).toFixed(3);
 }
 /* how it sits in the hand: turned a little so that two more sides show, never quite still, and it follows the phone or the mouse */
-const lean = { x: -9, y: -8, mx: 0, my: 0 };
+const lean = { x: -6, y: -6.5, mx: 0, my: 0 };
+let docked = 0;     // 0 while the logo is alone in the middle, 1 once it sits on the cube
 function hold(now, dt) {
   const t = calm ? 0 : now / 1000, s = sense?.alive ? sense : { x: 0, y: 0 };
-  let y = -9 + 3.4 * Math.sin(t / 2.1) + 1.4 * Math.sin(t / 1.27 + 1) + s.x * 11 + lean.mx * 9;
-  let x = -7.5 + 1.8 * Math.sin(t / 2.7 + 2) + s.y * 6 + lean.my * 5;
-  if (turn) { if (turn.axis === 'y') { x = -12; y *= .4; } else { y = -15; x *= .4; } }
+  let y = -6.5 + 2 * Math.sin(t / 2.1) + .9 * Math.sin(t / 1.27 + 1) + s.x * 8 + lean.mx * 7;
+  let x = -6 + 1.4 * Math.sin(t / 2.7 + 2) + s.y * 5 + lean.my * 4;
+  if (turn) { if (turn.axis === 'y') { x = -10; y *= .4; } else { y = -12; x *= .4; } }
   const k = 1 - Math.pow(.94, dt / 16.7);
   lean.y += (y - lean.y) * k; lean.x += (x - lean.x) * k;
   const p = pivot();
-  $('held').style.transform = `translateZ(${(-p * 1.2).toFixed(1)}px) rotateX(${lean.x.toFixed(3)}deg) rotateY(${lean.y.toFixed(3)}deg) translateZ(${p}px)`;
+  const pose = k => `translateZ(${(-p * 1.08 * k).toFixed(1)}px) rotateX(${(lean.x * k).toFixed(3)}deg) rotateY(${(lean.y * k).toFixed(3)}deg) translateZ(${(p * k).toFixed(1)}px)`;
+  $('held').style.transform = pose(1);
+  $('mount').style.transform = docked ? pose(docked) : 'none';
   $('shadow').style.transform = `translateX(${(-lean.y * 1.4).toFixed(1)}px)`;
-  stage.style.setProperty('--shine', `${(50 + (lean.y + 9) * 7).toFixed(1)}%`);
+  stage.style.setProperty('--shine', `${(50 + (lean.y + 6.5) * 9).toFixed(1)}%`);
 }
 function spinOn(dt) {
   const t = turn;
@@ -622,7 +630,7 @@ function mine() {
   setMode('free'); say(LIST[ch].title);
   $('hint').classList.remove('on');
 }
-const HOME = {"martis": 0, "oakland": 6, "shop": 7, "restaurants": 8, "clever": 4, "truck": 4, "mountain": 1, "hills": 5, "approach": 2, "contact": 10};          // which stop each chapter of the story belongs to
+const HOME = {"martis": 1, "oakland": 6, "shop": 7, "restaurants": 8, "clever": 4, "truck": 4, "mountain": 2, "hills": 5, "approach": 3, "contact": 10};          // which stop each chapter of the story belongs to
 function visit(i) {
   if (mode === 'story') {
     settle(); voice.pause(); timer = null; held = false; stage.classList.remove('held');
@@ -765,16 +773,27 @@ function layout() {
   const safe = parseFloat(getComputedStyle($('safe')).paddingTop) || 0, foot = parseFloat(getComputedStyle($('safe')).paddingBottom) || 0;
   const app = matchMedia('(display-mode: standalone)').matches;
   const top = Math.max(safe + 4, app ? 40 : low ? 8 : 18), inset = low ? 18 : sw < 376 ? 16 : 22, base = Math.max(low ? 14 : 12, foot);
-  line = mast.layout({ w: sw, h: sh, top, size: low ? 58 : 78, inset, base, corner: 118 });
-  /* the cube takes what is left between the corner and the words, with a margin for its sides and its turns */
-  const words = 50 + 24 + 10 + 50, v = $('view').style;
-  margin = low ? 8 : 15;
-  let l, t;
-  if (low) { t = Math.max(26, safe + 12); H = sh - t - 34; W = Math.min(sw * .44, H * 1.25); l = Math.max(44, foot); }
-  else { t = Math.round(line.ruleY + 20); H = sh - base - words - 26 - t; W = Math.min(sw - 84, H * .74); H = Math.min(H, W * 1.96); l = (sw - W) / 2 - 2; }
+  /* the crossbar of the A is the top edge of the cube and its tail runs down the right edge, so the logo sits on the corner */
+  const size = low ? 58 : 78, t = Math.round(top + size * .609), side = low ? 30 : Math.round(sw * .072);
+  /* the words go under the cube when there is height for them, otherwise over its foot. The controls always stay under it */
+  const bar = 60, words = 74, v = $('view').style;
+  margin = low ? 8 : 10;
+  let l;
+  if (low) { H = sh - t - 34; W = Math.min(sw * .5, H * 1.4); l = Math.max(30, foot); }
+  else {
+    W = sw - 14 - side;
+    const under = sh - base - bar - words - 14 - t, over = under < W * 1.55;
+    stage.classList.toggle('over', over);
+    H = Math.min(over ? under + words : under, W * 1.8);
+    W = Math.min(W, H * .78); l = (sw - W) / 2 - (side - 14) / 2 + 5;
+  }
   W = Math.round(W); H = Math.round(H); l = Math.round(l);
   v.left = `${l}px`; v.top = `${t}px`; v.width = `${W}px`; v.height = `${H}px`;
   v.perspective = `${Math.round(Math.max(W, H) * 2.7)}px`;
+  line = mast.layout({ w: sw, h: sh, top, size, inset: sw - l - W, base, corner: Math.min(W * .62, 230) });
+  Object.assign($('grip').style, { perspective: v.perspective, perspectiveOrigin: `${l + W * .66}px ${t + H * .06}px` });
+  $('mount').style.transformOrigin = `${l + W / 2}px ${t + H / 2}px`;
+  Object.assign($('corner').style, { left: `${l + W - 190}px`, top: `${t}px`, width: '190px', height: '170px' });
   $('deck').style.cssText = 'position:absolute;inset:0';
   wrapSides(); dressSides();
   stage.style.setProperty('--column', `${low ? 26 : inset + 4}px`);
@@ -783,7 +802,7 @@ function layout() {
   const box = stage.getBoundingClientRect();
   halo.fit({ w: innerWidth, h: innerHeight, frame: { l: box.left + l, t: box.top + t, r: box.left + l + W, b: box.top + t + H }, radius: 14, spread: wide ? 84 : 46 });
   lens?.fit(W, H, Math.min(devicePixelRatio || 1, 2));
-  Object.assign($('menu').style, { right: `${sw - line.right}px`, top: `${line.ruleY - 46}px` });
+  Object.assign($('menu').style, { right: `${sw - line.right + 14}px`, top: `${Math.max(0, line.ruleY - 62)}px` });
   const g = line.logo;
   Object.assign($('logo').style, { left: `${g.l}px`, top: `${g.t}px`, width: `${g.w}px`, height: `${g.h}px` });
   $('list').style.paddingTop = `${line.under + 14}px`;
@@ -886,16 +905,14 @@ function teach() {
 /* ---------- splash, intro, choice ---------- */
 const HOLD = 10000;            // how long the black screen waits for a touch before it goes on by itself
 let step = 0, nextTurn = 0, born = performance.now(), leaves = 0;
-/* the logo, alone. Every few seconds it turns on its heel twice, so you want to touch it */
+/* the logo, alone. It fades in on the black and waits */
 function splash(now) {
   if (mode === 'splash') {
-    const t = (now - born - 2200) % 3800, u = t / 1100;
-    const e = t > 0 && u < 1 && !calm ? Math.sin(Math.PI * u) : 0;
-    mast.hold(0, e * .95 * Math.sin(u * 4 * Math.PI), e * .11 * Math.sin(u * 4 * Math.PI + .9));
+    mast.hold(docked = 0);
     if (now - born > HOLD && !document.hidden) begin();
   } else if (leaves) {
     const u = calm ? 1 : Math.min(1, (now - leaves) / 1100);
-    mast.hold(u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2, 0, 0);
+    mast.hold(docked = u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2, 0, 0);
     if (u === 1) leaves = 0;
   }
 }
