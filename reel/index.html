@@ -60,8 +60,9 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .face{position:absolute;inset:0;background:var(--room) center/cover no-repeat;visibility:hidden}
 .face.on{visibility:visible}
 .face{overflow:hidden}
-/* the film is 900 x 1600 with its depth in a strip below, so it is sized to leave the strip off the glass */
-.face video{position:absolute;--w:calc(max(100cqw,56.25cqh)*1.004);width:var(--w);height:calc(var(--w)*20/9);max-width:none;left:calc(50cqw - var(--w)/2);top:calc(50cqh - var(--w)*8/9);object-fit:fill;display:block}
+/* every film has its depth in a strip below, a quarter as tall as the picture, so it is sized to leave the strip off the glass.
+   --film is the shape of the picture: .5625 on a phone, 1.6 on a wide screen */
+.face video{position:absolute;--w:calc(max(100cqw,100cqh*var(--film,.5625))*1.004);--h:calc(var(--w)/var(--film,.5625));width:var(--w);height:calc(var(--h)*1.25);max-width:none;left:calc(50cqw - var(--w)/2);top:calc(50cqh - var(--h)/2);object-fit:fill;display:block}
 .lens{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none}
 .lens.on{visibility:visible}
 
@@ -140,6 +141,28 @@ button,a,.stage{-webkit-tap-highlight-color:transparent}
 .link svg{width:20px;height:20px}
 .reach .link{min-height:48px}
 
+/* a wide screen: a wide cube, and one line of words and buttons under it */
+.broad .stage{width:100%;overflow:visible}
+.sheet{break-inside:avoid}
+@media (min-height:481px){
+  .broad .list ul{display:grid;grid-template:repeat(5,auto)/1fr 1fr 1fr;grid-auto-flow:column;column-gap:44px;padding:0 var(--column) 26px var(--from)}
+  .broad .list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}
+  .broad .list li:nth-child(5n+1){border-top-color:transparent}
+  .broad .list button{font-size:19px;height:56px}
+  .broad .foot{display:grid;grid-template:auto 54px 24px/minmax(0,1fr) auto;column-gap:40px}
+  .broad .run{grid-area:1/1/2/3;margin:0 0 4px}
+  .broad .caption{grid-area:2/1;height:54px;justify-content:center}
+  .broad .words{font-size:24px}
+  .broad .hint{grid-area:3/1}
+  .broad .bar,.broad .choice{grid-area:2/2;margin:0;height:54px}
+  .broad .bar #where{flex:none;margin-left:26px}
+  .broad .paper h2{left:34px;font-size:19px}
+  .broad .read{padding:26px 34px 34px}
+  .broad .sheets{columns:2;column-gap:56px}
+  .broad .sheet:first-child h3{margin-top:0}
+  .broad .reach{left:34px;bottom:32px}
+}
+
 /* the splash: black, and the logo dead center */
 body.splash{background:#000;cursor:pointer}
 .halo,.grain,.view{transition:opacity 1.2s}
@@ -153,6 +176,7 @@ body.splash{background:#000;cursor:pointer}
 .turning .held>.paper{visibility:hidden}
 .paper h2{position:absolute;left:18px;top:0;height:52px;line-height:54px;font-weight:400;font-size:min(3.9cqw,17px);letter-spacing:.1em;white-space:nowrap}
 .read{position:absolute;left:0;right:0;top:52px;bottom:0;overflow:hidden;background:var(--paper);color:var(--ink);padding:0 20px 34px 18px}
+.read,.read *{touch-action:none}
 .read:focus-visible{outline-offset:-4px}
 .read h3{font-weight:400;font-size:15px;line-height:19px;font-style:italic;color:var(--ink-quiet);margin:22px 0 5px}
 .read p{font-size:15px;line-height:1.5;text-transform:uppercase;letter-spacing:.09em}
@@ -161,6 +185,7 @@ body.splash{background:#000;cursor:pointer}
 .read small{display:block;font-size:16px;line-height:1.45;margin-top:3px;text-transform:none;letter-spacing:0;font-style:italic;color:var(--say)}
 .read .credit{font-size:15px;line-height:1.5;color:var(--ink-quiet);margin-top:30px}
 
+@media (max-height:480px){.broad .words{font-size:18px}}
 @media (max-height:480px){.reach h2{margin:0;font-size:18px}.reach{bottom:12px;gap:2px}}
 @container (max-height:716px){.list ul{display:grid;grid-template:repeat(7,auto)/1fr 1fr;grid-auto-flow:column;column-gap:24px}.list li:nth-child(8){border-top-color:transparent}.list button{font-size:15px;height:44px;white-space:nowrap}}
 @container (max-height:480px){.listing .mast g:first-of-type{opacity:0!important}.list ul{grid-template:repeat(5,auto)/1fr 1fr 1fr}.list li:nth-child(8){border-top-color:rgba(243,239,230,.13)}.list li:nth-child(5n+1){border-top-color:transparent}}
@@ -181,42 +206,62 @@ body.splash{background:#000;cursor:pointer}
       <div class="paper" id="paper" hidden>
         <h2 class="caps">André Mandel, LEED&nbsp;AP</h2>
         <div class="read" id="read" tabindex="0" role="region" aria-label="CV">
+          <div class="sheets">
+          <div class="sheet">
     <h3>Now</h3>
     <p>Residential designer and project manager<small>Modern custom homes, many of them prefab, from Bear Valley to Lake Tahoe and Mendocino to Monterey.</small></p>
-
+          </div>
+          <div class="sheet">
     <h3>2026 to now</h3>
     <p>ANDRÉ MANDEL<small>Principal and lead designer. Residential design from concept through design review, with a licensed architect of record for the permit set.</small></p>
+          </div>
+          <div class="sheet">
     <h3>Since 2014</h3>
     <p>Clever Homes by Toby Long Design<small>Lead designer and project manager. Prefab and modular homes from schematic design through design review, permits and construction.</small></p>
+          </div>
+          <div class="sheet">
     <h3>From 2007</h3>
     <p>San Francisco restaurants, homes and retail<small>Freelance designer with Consortium, Cipriani Studios, Sidewalk Studio and others.</small></p>
+          </div>
+          <div class="sheet">
     <h3>2006 to 2007</h3>
     <p>Kytin Design &amp; Fabrication, Oakland<small>Project manager. Custom metal and glass: shop drawings, quoting, material and installation.</small></p>
+          </div>
+          <div class="sheet">
     <h3>2004 to 2005</h3>
     <p>Kuth Ranieri, San Francisco</p>
+          </div>
+          <div class="sheet">
     <h3>2002 to 2004</h3>
     <p>Geoffrey Holton &amp; Associates, Oakland<small>Intern, then designer. The corrugated metal studio for two artists was the first project he managed.</small></p>
-
+          </div>
+          <div class="sheet">
     <h3>Expertise</h3>
     <p class="say">Prefab and modular planning, trucking and crane logistics</p>
     <p class="say">Mountain sites: snow load, fire hardening, access and short seasons</p>
     <p class="say">Design review, entitlement and permits</p>
     <p class="say">Rendering and visualization</p>
-
+          </div>
+          <div class="sheet">
     <h3>Recognition</h3>
     <p>AIA San Francisco Best of the Bay, 2005<small>Merit award, urban design, with Kuth Ranieri</small></p>
     <p>Museum of Contemporary Art, Luther Burbank Center, 2004<small>Finalist, with Jensen &amp; Macy</small></p>
     <p>Palisades Glacier Mountain Hut, 2003<small>Honorable mention, with Ellipsis A+D and Geoffrey Holton &amp; Associates</small></p>
     <p>FutureVision: Leisure, 2002<small>Third prize</small></p>
     <p>ACADIA Digital Design Exhibition, 2002<small>Honorable mention</small></p>
-
+          </div>
+          <div class="sheet">
     <h3>School</h3>
     <p>The Ohio State University<small>B.S. in Architecture, cum laude, 2002</small></p>
     <p>Università di Camerino<small>Ascoli Piceno, Italy, 2001</small></p>
+          </div>
+          <div class="sheet">
     <h3>Speaks</h3>
     <p class="say">English, Portuguese, Spanish</p>
     <p class="say credit">The Tahoe and Oakland hills homes were designed and managed as lead designer and project manager at Clever Homes by Toby Long Design.</p>
   
+          </div>
+          </div>
         </div>
       </div>
       <div class="reach" id="reach" hidden>
@@ -262,7 +307,7 @@ body.splash{background:#000;cursor:pointer}
 <script src="tilt.js"></script>
 <script>
 {
-/* THE STORY. One video (clips/ID.mp4) and one voice file (voice/ID.mp3) per chapter,
+/* THE STORY. One video (clips/ID.mp4, and a landscape one in wide/) and one voice file (voice/ID.mp3) per chapter,
    plus a silent loop for each image you reach by turning sideways (clips/x-NAME.mp4).
    To change the order, move a chapter.
    To swap in a new recording, replace the MP3. Captions and picture stretch to fit its length. */
@@ -330,6 +375,8 @@ let touched = 0;               // when the visitor last did something
 let W = 0, H = 0;              // the front of the cube
 
 /* ---------- pictures ---------- */
+/* a phone held upright gets tall pictures that travel, a wide screen gets the whole landscape picture. FILM is their shape */
+let broad = false, FILM = 9 / 16;
 const id = (c, s) => s ? LIST[c].sides[s - 1][0] : LIST[c].id;
 const count = c => LIST[c].sides.length + 1;
 const wrap = (n, m) => (n % m + m) % m;
@@ -337,7 +384,7 @@ const faces = new Map(), stills = new Map();
 let shown = '';
 
 function still(name) {
-  if (!stills.has(name)) { const i = new Image(); i.src = `poster/${name}.jpg`; i.decode?.().catch(() => {}); stills.set(name, i); }
+  if (!stills.has(name)) { const i = new Image(); i.src = `${broad ? 'wide' : 'poster'}/${name}.jpg`; i.decode?.().catch(() => {}); stills.set(name, i); }
   return stills.get(name);
 }
 function face(name) {
@@ -345,11 +392,11 @@ function face(name) {
   if (!f) {
     f = document.createElement('div');
     f.className = 'face';
-    f.style.backgroundImage = `url("poster/${name}.jpg")`;
+    f.style.backgroundImage = `url("${broad ? 'wide' : 'poster'}/${name}.jpg")`;
     const v = document.createElement('video');
     v.muted = v.playsInline = v.loop = true;
     v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-    v.preload = 'auto'; v.src = `clips/${name}.mp4`;
+    v.preload = 'auto'; v.src = `${broad ? 'wide' : 'clips'}/${name}.mp4`;
     f.append(v);
     $('deck').append(f);
     faces.set(name, f);
@@ -494,7 +541,8 @@ function pose() {
 }
 /* how it sits in the hand: square to you and tipped forward just enough that its top always shows.
    It answers the phone or the mouse a little and is otherwise still. */
-const TIP = -7, lean = { x: TIP, y: 0, mx: 0, my: 0 };
+let TIP = -7;                  // a wide cube is deep, so it is tipped less
+const lean = { x: TIP, y: 0, mx: 0, my: 0 };
 let docked = 0;     // 0 while the logo is alone in the middle, 1 once it sits on the cube
 function hold(now, dt) {
   const s = sense?.alive && !turn ? sense : { x: 0, y: 0 };
@@ -767,16 +815,23 @@ function listing(on) {
 [$('menu'), $('logo')].forEach(b => b.addEventListener('click', () => listing(!stage.classList.contains('listing'))));
 let line = { ruleX: 0, ruleY: 0, right: 0 };
 function layout() {
+  const turned = broad;
+  broad = innerWidth >= 600 && innerWidth / innerHeight >= 1.2;
+  document.body.classList.toggle('broad', broad);
   const sw = stage.clientWidth, sh = stage.clientHeight, low = sh < 480, wide = innerWidth > sw + 80;
   const safe = parseFloat(getComputedStyle($('safe')).paddingTop) || 0, foot = parseFloat(getComputedStyle($('safe')).paddingBottom) || 0;
   const app = matchMedia('(display-mode: standalone)').matches;
   const top = Math.max(safe + 4, app ? 40 : low ? 8 : 18), inset = low ? 18 : sw < 376 ? 16 : 22, base = Math.max(low ? 14 : 12, foot);
   /* the crossbar of the A is the top edge of the cube and its tail runs down the right edge, so the logo sits on the corner */
-  const size = low ? 58 : 78, t = Math.round(top + size * .609);
+  const size = low ? 58 : broad ? 88 : 78, t = Math.round(top + size * .609);
   /* the words go under the cube when there is height for them, otherwise over its foot. The controls always stay under it */
   const bar = 60, words = 74, v = $('view').style;
   let l;
-  if (low) { H = sh - t - 34; W = Math.min(sw * .5, H * 1.4); l = Math.max(30, foot); }
+  if (low) { H = sh - t - 34; W = Math.min(sw * .56, H * 1.6); l = Math.max(30, foot); stage.classList.remove('over'); }
+  else if (broad) {
+    stage.classList.remove('over');
+    H = Math.min(sh - base - 86 - 30 - t, (sw - 96) / 1.6); W = Math.min(H * 1.6, sw - 96); l = (sw - W) / 2;
+  }
   else {
     W = sw - 26;
     const under = sh - base - bar - words - 14 - t, over = under < W * 1.55;
@@ -786,19 +841,27 @@ function layout() {
   }
   W = Math.round(W); H = Math.round(H); l = Math.round(l);
   v.left = `${l}px`; v.top = `${t}px`; v.width = `${W}px`; v.height = `${H}px`;
-  v.perspective = `${Math.round(Math.max(W, H) * 2.7)}px`;
+  v.perspective = `${Math.round(Math.max(W, H) * (broad ? 3.8 : 2.7))}px`;
   line = mast.layout({ w: sw, h: sh, top, size, inset: sw - l - W, base, corner: Math.min(W * .62, 230) });
   Object.assign($('grip').style, { perspective: v.perspective, perspectiveOrigin: `${l + W * .5}px ${t + H * .04}px` });
   $('mount').style.transformOrigin = `${l + W / 2}px ${t + H / 2}px`;
   Object.assign($('corner').style, { left: `${l + W - 190}px`, top: `${t}px`, width: '190px', height: '170px' });
   $('deck').style.cssText = 'position:absolute;inset:0';
+  FILM = broad ? 1440 / 896 : 9 / 16; TIP = broad && !low ? -4.5 : -7;
+  stage.style.setProperty('--film', FILM);
+  /* turning a tablet or stretching a window swaps the tall pictures for the wide ones */
+  if (turned !== broad && shown) {
+    stills.clear(); faces.forEach(f => { f.firstChild.pause(); f.firstChild.removeAttribute('src'); f.remove(); }); faces.clear();
+    show(shown); if (started) { stock(); if (playing) run(shown); }
+  }
   wrapSides(); dressSides();
-  stage.style.setProperty('--column', `${low ? 26 : inset + 4}px`);
-  stage.style.setProperty('--from', `${low ? l + W + 64 : inset + 4}px`);
+  const desk = broad && !low;
+  stage.style.setProperty('--column', `${low ? 26 : desk ? l : inset + 4}px`);
+  stage.style.setProperty('--from', `${low ? l + W + 56 : desk ? l : inset + 4}px`);
   stage.style.setProperty('--floor', `${base}px`);
   const box = stage.getBoundingClientRect();
-  halo.fit({ w: innerWidth, h: innerHeight, frame: { l: box.left + l, t: box.top + t, r: box.left + l + W, b: box.top + t + H }, radius: 14, spread: wide ? 84 : 46 });
-  lens?.fit(W, H, Math.min(devicePixelRatio || 1, 2));
+  halo.fit({ w: innerWidth, h: innerHeight, frame: { l: box.left + l, t: box.top + t, r: box.left + l + W, b: box.top + t + H }, radius: 14, spread: wide || broad ? 84 : 46 });
+  lens?.fit(W, H, Math.min(devicePixelRatio || 1, 2), FILM);
   Object.assign($('menu').style, { right: `${sw - line.right + 14}px`, top: `${Math.max(0, line.ruleY - 62)}px` });
   const g = line.logo;
   Object.assign($('logo').style, { left: `${g.l}px`, top: `${g.t}px`, width: `${g.w}px`, height: `${g.h}px` });
@@ -960,6 +1023,8 @@ function choose() {
 
 /* ---------- fingers, wheel, keys ---------- */
 let drag = null;
+/* how far a finger travels for one whole turn. On a wide cube it stays a hand's reach, not the full width */
+const reachOf = axis => axis === 'y' ? Math.min(W, 520) : H * .62;
 stage.addEventListener('pointerdown', e => {
   if (stage.classList.contains('listing')) { if (!e.target.closest('button')) listing(false); return; }
   if (e.target.closest('button,a') || (e.pointerType === 'mouse' && e.button)) return;
@@ -981,12 +1046,19 @@ stage.addEventListener('pointermove', e => {
     mine();
   }
   if (drag.spent) return;
-  const d = drag.axis === 'y' ? dx : dy, size = drag.axis === 'y' ? W : H * .62;
+  const d = drag.axis === 'y' ? dx : dy, size = reachOf(drag.axis);
   const dir = d < 0 ? 1 : -1;
   drag.last.push([performance.now(), d]);
   if (drag.last.length > 6) drag.last.shift();
   drag.d = d;
-  if (drag.page != null) { $('read').scrollTop = drag.page - dy; return; }
+  if (drag.page != null) {
+    const want = drag.page - dy, past = want < 0 ? want : Math.max(0, want - room());
+    $('read').scrollTop = want;
+    if (Math.abs(past) < PULL) return;
+    /* pulled past the end of the sheet: the same finger now turns the cube */
+    drag.page = null; drag.y = e.clientY + Math.sign(past) * 1; drag.last = []; drag.d = 0;
+    return;
+  }
   if (calm) return;
   const [c, s] = goal(drag.axis, dir);
   if (c === ch && s === side) return;
@@ -1009,7 +1081,7 @@ function lift(e) {
   if (!g.axis) { if (performance.now() - g.at < 450) toggle(); return; }
   const a = g.last[0], b = g.last[g.last.length - 1];
   const speed = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0, dir = g.d < 0 ? 1 : -1;
-  const far = Math.abs(g.d) / (g.axis === 'y' ? W : H * .62);
+  const far = Math.abs(g.d) / reachOf(g.axis);
   if (g.page != null) { glide(-speed); return; }
   const yes = (far > .3 && speed * -dir > -.15) || (speed * -dir > .4 && Math.abs(g.d) > 34);
   $('hint').classList.remove('on');
@@ -1047,8 +1119,12 @@ stage.addEventListener('wheel', e => {
   }
   wheelLast = now; wheelPush = push;
   if (!started || spent) return;
-  if (!across && reading() && canRead(d)) { $('read').scrollTop += d; wheelAt = now; wheel = 0; paged = now; return; }
-  if (now - paged < 400) { paged = now; return; }      // the end of the page is not yet a turn
+  if (!across && reading() && canRead(d)) {
+    $('read').scrollTop += d;
+    /* the roll that reaches the end stops there, the next push turns the cube */
+    if (!canRead(d)) { spent = true; low = Infinity; wheelAt = now; wheel = 0; }
+    return;
+  }
   wheel = Math.sign(d) === Math.sign(wheel) ? wheel + d : d;
   if (Math.abs(wheel) < 40) return;
   spent = true; low = Infinity;
@@ -1086,8 +1162,9 @@ $('mine').addEventListener('click', () => { mine(); tell('Swipe it sideways, or 
 /* ---------- the CV ---------- */
 /* It scrolls on its side of the cube. At either end of the sheet the next swipe turns the cube again. */
 const CV = STOPS.findIndex(x => x.key === 'cv');
-let paged = 0, gliding = 0;
+let gliding = 0;
 const reading = () => !$('paper').hidden;
+const PULL = 36;              // how far past the end of the sheet a finger goes before the cube takes over
 const room = () => $('read').scrollHeight - $('read').clientHeight;
 const canRead = d => d > 0 ? $('read').scrollTop < room() - 2 : $('read').scrollTop > 1;
 /* it keeps rolling a little after the finger lifts */

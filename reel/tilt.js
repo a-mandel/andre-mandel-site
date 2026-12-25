@@ -51,13 +51,14 @@ function depthLens(canvas) {
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
   const uni = n => gl.getUniformLocation(prog, n), LEAN = uni('lean'), CUT = uni('cut'), ZOOM = uni('zoom');
+  let film = 9 / 16;             // the shape of the picture
   return {
-    fit(w, h, dp) { canvas.width = Math.round(w * dp); canvas.height = Math.round(h * dp); gl.viewport(0, 0, canvas.width, canvas.height); },
+    fit(w, h, dp, shape) { film = shape; canvas.width = Math.round(w * dp); canvas.height = Math.round(h * dp); gl.viewport(0, 0, canvas.width, canvas.height); },
     /* x, y: -1 to 1. amount: 0 to 1, how far the effect has eased in */
     draw(video, x, y, amount) {
       if (!video || video.readyState < 2 || !video.videoWidth) return false;
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); } catch { return false; }
-      const wide = canvas.width / canvas.height, film = 9 / 16;
+      const wide = canvas.width / canvas.height;
       gl.uniform2f(CUT, Math.min(1, wide / film), Math.min(1, film / wide));
       gl.uniform2f(LEAN, x * amount * .045, -y * amount * .022);
       gl.uniform1f(ZOOM, 1 - .03 * amount);
